@@ -147,7 +147,7 @@ const STORE_COLUMN = 'Your Vendure store';
 
 export default function HomePage() {
   return (
-    <main className="max-w-5xl mx-auto w-full px-4">
+    <div className="max-w-5xl mx-auto w-full px-4">
       <JsonLd data={homeJsonLd()} />
       <section className="pt-8 sm:pt-20 pb-16 text-left sm:text-center">
         {/* Round 32, J4 C1: below 640px the hero is left-aligned and its lead one size smaller; from sm up it is centred as before. Round 85, J4 C1: the phone hero starts 32px under the header, not 80px. */}
@@ -333,6 +333,6 @@ export default function HomePage() {
           <Link href="/docs/changelog" className="inline-flex min-h-11 items-center underline">Changelog</Link>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }
