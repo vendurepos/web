@@ -11,8 +11,8 @@ export default function Layout({ children }: LayoutProps<'/docs'>) {
   const links: BaseLayoutProps['links'] = base.links?.filter((link) => !('url' in link && SIDEBAR_URLS.has(link.url ?? '')));
   return (
     <DocsLayout tree={source.getPageTree()} {...base} links={links}>
-      {/* DocsPage renders no <main>; display: contents keeps its children in DocsLayout's grid. */}
-      <main className="contents">{children}</main>
+      {/* DocsPage renders the page's <main> (fumadocs-ui 16); a wrapper <main> here would nest a second one (backlog item 109). */}
+      {children}
     </DocsLayout>
   );
 }
