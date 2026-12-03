@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Page not found', description: 'There
 export default function NotFound() {
   return (
     <HomeLayout {...baseOptions()}>
-      <main className="max-w-5xl mx-auto w-full px-4">
+      <div className="max-w-5xl mx-auto w-full px-4">
         <section className="pt-20 pb-16 text-center">
           <h1 className="mb-6 text-4xl sm:text-5xl font-bold tracking-tight">Page not found</h1>
           <p className="max-w-2xl mx-auto text-lg text-fd-muted-foreground">
@@ -34,7 +34,7 @@ export default function NotFound() {
             </ul>
           </nav>
         </section>
-      </main>
+      </div>
     </HomeLayout>
   );
 }
