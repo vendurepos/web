@@ -112,16 +112,14 @@ const demoParity = [
     store: 'Yes, from your Vendure customers',
   },
   {
-    // Round 45, J2 C2: settling is two Admin API calls (plugin-setup.mdx, Settle a Dashboard refund), so the row says so and links the steps.
-    // apps/pos/e2e/demo.spec.ts:628 ("a demo cashier refunds a mug from the order sheet; ..."), apps/pos/lib/demo/store.ts:12 (the demo advertises order.refund); plugin-v0.3.0 (2d3699e) packages/vendure-plugin/src/api/info.controller.ts:29 (no order.refund), src/config/strategies.ts:133-141 (tally-pos has no createRefund); vendurepos/app cc719c2 apps/pos/lib/refund-sheet.tsx:56 (Refund items needs order.refund); https://docs.vendure.io/current/framework/reference/typescript-api/payment/payment-method-config-options (without createRefund, refunds are settled manually by an administrator)
+    // apps/pos/e2e/demo.spec.ts:628 ("a demo cashier refunds a mug from the order sheet; ..."), apps/pos/lib/demo/store.ts:12 (the demo advertises order.refund); plugin-v0.15.0 packages/vendure-plugin/CHANGELOG.md 0.4.0 (order.refund v1; TallyPosRefund, which the till role preset does not hold)
     capability: 'Refund a sale at the till',
     demo: 'Yes',
     store: (
       <>
-        No, not on plugin 0.3.0: refund in the Vendure Dashboard. The refund stays Pending until an administrator settles
-        it with two Admin API calls; see{' '}
-        <Link href="/docs/plugin-setup#settle-a-dashboard-refund" className="underline">
-          Plugin setup
+        Yes, on plugin 0.4.0 or later, with an account that has the <code>TallyPosRefund</code> permission; see{' '}
+        <Link href="/docs/at-the-till#refund-a-sale" className="underline">
+          At the till
         </Link>
         .
       </>
@@ -276,10 +274,10 @@ export default function HomePage() {
                 the browser&apos;s print dialog; the till does not open a
                 cash drawer. See <Link href="/docs/limitations" className="underline">Limitations</Link>.
               </li>
-              {/* plugin-v0.3.0 (2d3699e, npm latest) packages/vendure-plugin/src/api/info.controller.ts:29 (no order.refund); vendurepos/app cc719c2 apps/pos/lib/refund-sheet.tsx:56 (Refund items needs order.refund), apps/pos/lib/demo/store.ts:12 (the demo advertises it); vendurepos/app@1404f42 apps/pos/lib/discount-total-matrix.test.ts:171-178 (the till applies no coupons). */}
+              {/* plugin-v0.15.0 packages/vendure-plugin/CHANGELOG.md 0.15.0 (coupon codes), 0.4.0 (order.refund v1) and 0.1.0 (order.create v2 adds discounts). */}
               <li>
-                Coupon codes are not supported yet; line and order discounts work. On plugin 0.3.0,
-                refunds go through the Vendure Dashboard; the live demo also refunds at the till.
+                Coupon codes need plugin 0.15.0 or later, and refunds at the till need 0.4.0 or later. Line and order
+                discounts work on every version.
               </li>
             </ul>
           </div>

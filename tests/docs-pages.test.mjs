@@ -71,12 +71,14 @@ test('notifications says which messages show at the till and which can be turned
   assert.ok(text.includes('so the demo never shows this notice.'));
 });
 
-test('changelog lists 0.3.0, 0.2.0 and 0.1.0 newest first', () => {
+test('changelog lists 0.15.0, 0.4.0 to 0.14.0, 0.3.0, 0.2.0 and 0.1.0 newest first', () => {
   const html = readFileSync(join('.next/server/app', 'docs/changelog.html'), 'utf8');
   const v030 = html.indexOf('0.3.0 (2026-10-06)');
   const v020 = html.indexOf('0.2.0 (2026-10-06)');
   const v010 = html.indexOf('0.1.0 (2026-10-01)');
-  assert.ok(v030 >= 0);
+  const v0150 = html.indexOf('0.15.0 (2026-12-21)');
+  const between = html.indexOf('0.4.0 to 0.14.0');
+  assert.ok(v0150 >= 0 && v0150 < between && between < v030);
   assert.ok(v020 >= 0);
   assert.ok(v010 >= 0);
   assert.ok(v030 < v020);
@@ -90,7 +92,7 @@ test('each changelog release opens with an In short paragraph before its list', 
   const html = readFileSync(join('.next/server/app', 'docs/changelog.html'), 'utf8');
   const visible = html.slice(html.indexOf('</head>')).replace(/<script[\s\S]*?<\/script>/g, '');
   const sections = visible.split(/<h2[\s>]/).slice(1);
-  for (const release of ['0.3.0 (2026-10-06)', '0.2.0 (2026-10-06)', '0.1.0 (2026-10-01)']) {
+  for (const release of ['0.15.0 (2026-12-21)', '0.3.0 (2026-10-06)', '0.2.0 (2026-10-06)', '0.1.0 (2026-10-01)']) {
     const section = sections.find((part) => part.includes(release));
     assert.ok(section, release);
     const inShort = section.search(/<p>\s*<strong>In short:<\/strong>/);
@@ -130,9 +132,9 @@ test("troubleshooting gives the plugin requirement in the quick start's terms", 
 });
 
 // Round 39, J5 C4: "must advertise v4" read against the Changelog's v5.
-test('troubleshooting (0.3.0, 1–5) and quick start (0.15.0, 1–15) say order.create versions include v4', () => {
+test('troubleshooting and quick start (0.15.0, 1–15) say order.create versions include v4', () => {
   const troubleshooting = readFileSync('content/docs/troubleshooting.mdx', 'utf8').replace(/\s+/g, ' ');
-  assert.ok(troubleshooting.includes('does (0.3.0 advertises `order.create` 1–5, which includes v4).'));
+  assert.ok(troubleshooting.includes('does (0.15.0 advertises `order.create` 1–15, which includes v4).'));
   const quickStart = readFileSync('content/docs/quick-start.mdx', 'utf8');
   assert.ok(quickStart.includes('register v1; plugin 0.15.0 advertises `order.create` 1–15, which includes v4.'));
 });
@@ -283,20 +285,20 @@ test('connect a till lists where your data goes in three short groups, every sen
     'cannot be shown inside another site']) assert.ok(text.includes(sentence), sentence);
 });
 
-test('connect a till names no release after 0.3.0', () => {
-  // Front desk, 18 Nov: connect a till describes plugin 0.3.0, which has no TallyPosPairDisplay. The quick start moved to 0.15.0.
+test('connect a till calls no plugin release unreleased', () => {
   const text = readFileSync(join('.next/server/app', 'docs/connect-a-till.html'), 'utf8').replace(/<[^>]+>/g, ' ');
-  assert.doesNotMatch(text, /after 0\.3\.0|not out yet|TallyPosPairDisplay/i);
+  assert.doesNotMatch(text, /after 0\.3\.0|not out yet/i);
 });
 
-test('home, at the till and limitations say what plugin 0.3.0 does today', () => {
-  // Front desk, 18 Nov: plugin-v0.3.0 (2d3699e) advertises no order.refund; refunds go through the Dashboard.
+test('home, at the till and limitations call no release unreleased; home and at the till gate refunds on 0.4.0', () => {
+  // plugin-v0.15.0 packages/vendure-plugin/CHANGELOG.md 0.4.0: order.refund v1.
   const text = (file) => readFileSync(join('.next/server/app', file), 'utf8').replace(/<[^>]+>/g, ' ');
   for (const file of ['index.html', 'docs/at-the-till.html', 'docs/limitations.html']) {
     assert.doesNotMatch(text(file), /after 0\.3\.0|not out yet|refund a till sale/i, file);
   }
   // Round 22: at the till names the owner's step in plain words; settleRefund lives on Plugin setup, linked from it.
-  assert.ok(text('docs/at-the-till.html').includes('plugin 0.3.0'), 'plugin 0.3.0');
+  assert.ok(text('index.html').includes('refunds at the till need 0.4.0 or later'), 'home');
+  assert.ok(text('docs/at-the-till.html').includes('Refunds at the till need plugin 0.4.0 or later'), 'at the till');
   assert.ok(readFileSync('.next/server/app/docs/at-the-till.html', 'utf8').includes('href="/docs/plugin-setup#settle-a-dashboard-refund"'), 'settle link');
 });
 
@@ -358,7 +360,7 @@ test('troubleshooting says what still works after a refused till update', () => 
 test('changelog ADR and pull request references are links to vendurepos/app', () => {
   // Round 24, J5 C4 / J4 C2: ADR 0005 at plugin-v0.3.0, ADR 0004 at plugin-v0.2.0; #116 and #117 are vendurepos/app PRs.
   const html = readFileSync(join('.next/server/app', 'docs/changelog.html'), 'utf8');
-  const start = html.indexOf('<strong>In short:</strong>');
+  const start = html.indexOf('<strong>In short:</strong>', html.indexOf('id="030-2026-10-06"'));
   const end = html.indexOf('the first release', start);
   assert.ok(start >= 0 && end > start, 'the 0.3.0 and 0.2.0 sections');
   const section = html.slice(start, end);
@@ -483,7 +485,7 @@ test('troubleshooting does not name till refunds as lost when site data is clear
 
 test('the 0.3.0 In short links its migration step to Plugin setup (round 67, J5 C4)', () => {
   const html = readFileSync(join('.next/server/app', 'docs/changelog.html'), 'utf8');
-  const start = html.indexOf('<strong>In short:</strong>');
+  const start = html.indexOf('<strong>In short:</strong>', html.indexOf('id="030-2026-10-06"'));
   assert.ok(start >= 0, 'an In short paragraph');
   const para = html.slice(start, html.indexOf('</p>', start));
   assert.ok(para.includes('Run the new migration when you upgrade; '), para);
@@ -510,7 +512,7 @@ test('each changelog release folds its full notes under its In short (round 78, 
   const html = readFileSync(join('.next/server/app', 'docs/changelog.html'), 'utf8');
   const visible = html.slice(html.indexOf('</head>')).replace(/<script[\s\S]*?<\/script>/g, '');
   const sections = visible.split(/<h2[\s>]/).slice(1);
-  for (const release of ['0.3.0 (2026-10-06)', '0.2.0 (2026-10-06)', '0.1.0 (2026-10-01)']) {
+  for (const release of ['0.15.0 (2026-12-21)', '0.3.0 (2026-10-06)', '0.2.0 (2026-10-06)', '0.1.0 (2026-10-01)']) {
     const section = sections.find((part) => part.includes(release));
     assert.ok(section, release);
     const details = /<details\b[^>]*>/.exec(section);
@@ -530,6 +532,6 @@ test('connect a till names the role that lacks ReadOrder (round 81, J2 C4)', () 
     .replace(/<[^>]*>/g, ' ')
     .replace(/&#x27;|&#39;|&apos;/g, "'")
     .replace(/\s+/g, ' ');
-  assert.ok(text.includes('On plugin 0.3.0 the vendurepos-pos-till role has no ReadOrder'));
+  assert.ok(text.includes('On plugin 0.3.0 or earlier the vendurepos-pos-till role has no ReadOrder'));
   assert.ok(!text.includes('that role has no'));
 });

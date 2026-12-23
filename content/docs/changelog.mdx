@@ -10,6 +10,25 @@ the package is [`@vendurepos/plugin`](https://www.npmjs.com/package/@vendurepos/
 {/* Read at build and hourly from the hosted till's own /version.json (vendurepos/app#316); never typed by hand. */}
 <HostedTillVersion />
 
+## 0.15.0 (2026-12-21)
+
+{/* plugin-v0.15.0 packages/vendure-plugin/CHANGELOG.md 0.15.0, cut to four bullets; the 0.4.0 npm note below is its 0.5.0 entry. */}
+**In short:** till sales can carry coupon codes, a cashier can choose one of the channel's shipping methods for a shipping charge, and a manager can drop one large refused till update. No migration when you upgrade from 0.14.0. Update the plugin before the tills.
+
+<Callout title="Full release notes" fold>
+
+- Till sales can carry coupon codes: `order.create` versions 6 to 15 record up to 10 codes as Vendure promotions on the order, and the sale counts towards their usage limits. A code that is invalid or no longer applies is refused as `coupon_invalid`; a discount that differs from the server's by more than the rounding allowance is refused as `total_mismatch`. Nothing is stored in either case.
+- `GET /tally/v1/info` adds `shippingMethods`, a list of `{ id, name }`, so a cashier can choose a method when adding a shipping charge. The order's shipping line still uses the plugin's own `tally-in-store` method at the cashier's typed price.
+- A manager can drop a single till update of up to 1 MiB, such as the closure of a very long register session. A list of two or more keeps the 64 KiB limit. `droppedCommands` adds `maxRowBytes: 1048576`.
+- Fixed: coupon pricing answers 503 `store_setup` instead of 500 when a custom item needs the 'POS no tax' category and the store does not have it.
+
+</Callout>
+
+## 0.4.0 to 0.14.0
+
+These releases are in the [plugin's changelog](https://github.com/vendurepos/app/blob/plugin-v0.15.0/packages/vendure-plugin/CHANGELOG.md),
+with their migrations and upgrade notes. 0.4.0 was never published to npm; 0.5.0 includes it.
+
 ## 0.3.0 (2026-10-06)
 
 {/* Round 41, J4 C2: two releases on one date read as a slip. vendurepos/app ab7a504 (plugin-0.2.0 merged 2026-10-06 08:24 +0200) and 2d3699e (plugin-0.3.0 merged 2026-10-06 10:51 +0200). */}

@@ -42,6 +42,7 @@ Choose **Email and password** and sign in as a Vendure administrator whose role 
 {/* Sources: vendurepos/app@1404f42 apps/pos/lib/hand-over.tsx:7-10 (a cashier is a Vendure administrator; Hand over signs out and leaves the register session open);
 packages/vendure-plugin/CHANGELOG.md:34,38 (0.2.0: New POS till key; tallyEnsurePosTillRole and its five permissions);
 vendurepos/app@2d3699e (plugin-v0.3.0) packages/vendure-plugin/src/config/pos-till-role.ts:6-8 (the five permissions, no ReadOrder), src/api/commands.controller.ts:54 (TallyPosSell or CreateOrder); no sales report route and no refund permission at 0.3.0;
+plugin-v0.15.0 packages/vendure-plugin/src/config/pos-till-role.ts (the role has ReadOrder), packages/vendure-plugin/CHANGELOG.md 0.4.0 (the preset gains ReadOrder; an existing role gains it the next time New POS till key runs);
 vendurepos/app@cc719c2 apps/pos/lib/order-history.ts:9,38 (the order list needs ReadOrder);
 vendurepos/app@1404f42 apps/pos/app/index.tsx:172,245 and apps/pos/lib/session.ts:97-98 (the bar shows a password sign-in's email). No Dashboard menu path for roles or administrators is cited. */}
 
@@ -51,8 +52,9 @@ Each cashier signs in to the till with their own Vendure administrator account, 
 
 1. Use the `vendurepos-pos-till` role that **New POS till key** creates (plugin 0.2.0+), or in the Vendure Dashboard
    create a role in the till's channel with `TallyPosSell`, `ReadCatalog`, `ReadSettings`, `ReadCustomer`, `CreateCustomer`
-   and `ReadOrder`. On plugin 0.3.0 the `vendurepos-pos-till` role has no `ReadOrder`: add it yourself, or the till
-   sells but its order history is refused.
+   and `ReadOrder`. On plugin 0.3.0 or earlier the `vendurepos-pos-till` role has no `ReadOrder`: add it yourself, or the
+   till sells but its order history is refused. After you upgrade, the role gains it the next time someone uses
+   **New POS till key**.
 2. Create one administrator per cashier, with only that role.
 3. Each cashier signs in with **Email and password**; the till names them by their email. At the end of a shift,
    [**Hand over**](/docs/at-the-till#check-the-register-during-the-day) signs them out and the next cashier signs in.
@@ -64,6 +66,7 @@ See [Plugin setup](/docs/plugin-setup) for installation.
 
 {/* Sources: vendurepos/app@1404f42 packages/vendure-plugin/CHANGELOG.md:38 (0.2.0 preset without ReadOrder);
 vendurepos/app@2d3699e (plugin-v0.3.0) packages/vendure-plugin/src/config/pos-till-role.ts:4,6-8 (vendurepos-pos-till, no ReadOrder);
+plugin-v0.15.0 packages/vendure-plugin/src/config/pos-till-role.ts (the role has ReadOrder), packages/vendure-plugin/CHANGELOG.md 0.4.0 (the preset gains ReadOrder; an existing role gains it the next time New POS till key runs);
 vendurepos/app@2d3699e (plugin-v0.3.0) packages/vendure-plugin/README.md:166 (the API keys page (Settings → API keys) gains New POS till key);
 vendurepos/app@cc719c2 apps/pos/lib/order-history.ts:9,38 (the order list needs ReadOrder, through sessionContext(session)). */}
 
@@ -78,7 +81,7 @@ vendurepos/app@cc719c2 apps/pos/lib/order-history.ts:9,38 (the order list needs 
 3. Go to **Settings → API keys → New POS till key** and name the key after the device.
    This creates or extends the `vendurepos-pos-till` role with `TallyPosSell` and
    the reads a till needs, creates the key with that role and shows the key once.
-   On plugin 0.3.0, add `ReadOrder` to that role yourself for the till's order list, as in
+   On plugin 0.3.0 or earlier, add `ReadOrder` to that role yourself for the till's order list, as in
    [Give each cashier their own account](#give-each-cashier-their-own-account).
 4. On the till, choose **Device key**, paste the key and the till's channel token, and sign in.
 

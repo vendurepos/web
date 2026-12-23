@@ -2,7 +2,7 @@
 title: Troubleshooting
 description: Sync status, selling offline, orders that need attention, and sign-in problems.
 ---
-{/* Sources: vendurepos/app 41d722d; packages/vendure-plugin/README.md at plugin-v0.3.0; @tallyui/components 3.3.0. */}
+{/* Sources: vendurepos/app 41d722d; packages/vendure-plugin/README.md at plugin-v0.3.0; plugin-v0.15.0 packages/vendure-plugin/src/service/constants.ts (ADVERTISED_ORDER_CREATE_VERSIONS, 1 to 15); @tallyui/components 3.3.0. */}
 {/* Round 94, J2 C4 (also rounds 92 and 93): the page mixed counter staff, the store owner and the server admin. Grouped by audience; content re-sorted, not changed (front desk ruling, 2026-11-20). */}
 
 ## At the counter
@@ -78,7 +78,7 @@ deletes this till's unsent sales and register records along with the refused upd
 
 - "This store's VendurePOS plugin is missing or out of date. Install or update it, then this till continues."
   The store must advertise `order.create` v4 and register v1, as every plugin release from 0.1.0
-  does (0.3.0 advertises `order.create` 1–5, which includes v4). Install the current release as in
+  does (0.15.0 advertises `order.create` 1–15, which includes v4). Install the current release as in
   [the quick start](/docs/quick-start#1-install-the-plugin),
   apply its schema changes and restart Vendure; the till retries.
 - "Can't reach the store's settings yet. Retrying…"

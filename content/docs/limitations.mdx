@@ -7,6 +7,7 @@ description: What VendurePOS does not do yet.
 {/* Coupon codes: packages/vendure-plugin/CHANGELOG.md 0.15.0; apps/pos/lib/app-strings.ts vendurepos.coupon_fee.*. The last-use limit: vendurepos/app#1265, packages/vendure-plugin/README.md "Coupons" on branch docs/1265-coupon-limit (e6a9f403). */}
 {/* Card payments: packages/vendure-plugin/CHANGELOG.md 0.11.0 (tally-stripe-terminal) and README.md:477 (two-decimal currency, precision 2); docs/v2-parity/CHECKLIST.md 9.7 (Stripe Terminal only; e2e on a simulated reader). */}
 {/* Stock: vendurepos/app packages/vendure-plugin/test/stock-locations.e2e.ts ('two POS lines of the same variant allocate from where the stock is'); quick start step 7. The app README's "default stock location" line is out of date (vendurepos/app#35 tracks choosing a location). */}
+{/* Stock put back by a refund: vendurepos/app#1261 and #1286 (refund.service.ts and strategies.ts, cancelledQuantity, after plugin-v0.15.0); Vendure core getLocationsBasedOnAllocations (starts from the first allocation) and StockMovement.stockLocation (onDelete: 'CASCADE'). */}
 {/* RxDB: vendurepos/app@1404f42 README.md:73-74 (the web storage uses RxDB Premium; its install script needs the licence token in RXDB_PREMIUM); same sentence as connect-a-till.mdx (web#67). */}
 {/* Printing and the cash drawer: apps/pos/lib/app-strings.ts vendurepos.settings_printers.vendor_help and .usb_unsupported (Epson and Star network printers, USB in Chrome or Edge); lib/print-lines.ts (reports: the browser's print dialog); lib/receipt-printer.ts autoOpenDrawer defaults to false and no setting turns it on, also at 66e3d4d4. */}
 {/* Browsers and unsent sales: vendurepos/app@a257d16 apps/pos/playwright.config.ts:24-25 (the only Playwright project: chromium, devices['Desktop Chrome']; no other playwright, wdio or cypress config in git ls-files); apps/pos/lib/storage.ts:8 (SQLite-wasm in a worker), lib/app-storage.ts:7-8 (one storage for the catalogue and order databases), lib/storage-start-failure.ts:8 (no OPFS: the private-window message); lib/orders-db.ts:57-59 (close() never removes the orders database: unsent orders wait for the next sign-in). Same as connect-a-till.mdx:36 and :41; header text at-the-till.mdx:138. */}
@@ -62,6 +63,12 @@ Pre-release: expect changes before 1.0.
   licence token in `RXDB_PREMIUM`.
 - Sales take stock through Vendure's stock allocation strategy,
   from the channel's stock locations. The till cannot pick a location for a sale.
+- When a line's stock came from several locations, a refund that puts items back can return an item to the line's first
+  location instead of the one it left. In the first plugin version after 0.15.0 the total stock is right. On plugin
+  0.15.0 the total itself can be too low.
+- Deleting a stock location in Vendure also deletes its cancel records. If you later refund an order that used that
+  location and put the items back in stock, check the stock by hand. This was found by reading the code; nobody has
+  reproduced it.
 - Postgres only, version 11 or later.
   MySQL, MariaDB and SQLite are not supported.
 - Device keys need plugin 0.2.0 or later;

@@ -24,7 +24,7 @@ test('at the till states the plugin gate for refunds', () => {
   const end = html.indexOf('id="check-the-register-during-the-day"', start);
   assert.ok(start >= 0 && end > start);
   const section = html.slice(start, end);
-  assert.match(section, /On plugin 0\.3\.0 the till cannot refund\./);
+  assert.match(section, /Refunds at the till need plugin 0\.4\.0 or later, an open register and the <code[^>]*>TallyPosRefund<\/code> permission\./);
   assert.ok(section.includes('href="/docs/plugin-setup#settle-a-dashboard-refund"'), 'links the settle steps on Plugin setup');
 });
 
@@ -57,68 +57,66 @@ test('at the till refund list holds only steps; the plugin gate is a lead line b
   const ol = section.indexOf('<ol');
   assert.ok(ol >= 0);
   assert.ok(
-    strip(section.slice(0, ol)).includes('On plugin 0.3.0 the till cannot refund. The order is refunded in the Vendure Dashboard instead.'),
+    strip(section.slice(0, ol)).includes('If the till cannot refund the sale, refund the order in the Vendure Dashboard.'),
     'lead line before the list',
   );
   const itemStart = section.indexOf('<li', ol);
   const itemEnd = section.indexOf('</li>', itemStart);
   assert.ok(itemStart >= 0 && itemEnd > itemStart);
   assert.ok(strip(section.slice(itemStart, itemEnd)).trim().startsWith('Ask whoever manages your Vendure store'), 'item 1 is a step');
-  for (const item of section.match(/<li[\s\S]*?<\/li>/g) ?? []) assert.ok(!strip(item).includes('On plugin 0.3.0'), 'no item states the gate');
+  for (const item of section.match(/<li[\s\S]*?<\/li>/g) ?? []) assert.ok(!strip(item).includes('Refunds at the till need'), 'no item states the gate');
 });
 
-test('at the till refund section leads with the plugin 0.3.0 cashier steps, then the live demo', () => {
+test('at the till refund section leads with the till steps, then the Vendure Dashboard', () => {
   // Round 20: plugin-v0.3.0 register.service.ts:267-279 and register-figures.ts:22-27 count the till's own payments,
   // paid_in and paid_out, so a Dashboard refund needs a Pay out to keep the drawer count right.
   const start = html.indexOf('id="refund-a-sale"');
   const end = html.indexOf('id="check-the-register-during-the-day"', start);
   assert.ok(start >= 0 && end > start);
   const section = html.slice(start, end);
-  const payOut = section.indexOf('Pay out');
-  assert.ok(payOut >= 0 && payOut < section.indexOf('Refund items'), 'Pay out before Refund items');
+  const dashboard = section.search(/<h3[^>]*id="refund-in-the-vendure-dashboard-instead"/);
+  for (const words of ['TallyPosRefund', 'Refund items']) {
+    const at = section.indexOf(words);
+    assert.ok(at >= 0 && at < dashboard, `${words} before the Dashboard heading`);
+  }
+  assert.ok(section.indexOf('Pay out') > dashboard, 'Pay out after the Dashboard heading');
   assert.ok(section.includes('href="/docs/plugin-setup#settle-a-dashboard-refund"'));
-  assert.match(section, /<h3[^>]*>(?:(?!<\/h3>)[\s\S])*live demo/);
   assert.doesNotMatch(section, /settleRefund\(input/);
 });
 
-// Round 40, J2 C4: the live-demo refund flow read as one staff on plugin 0.3.0 could use.
-test('at the till live-demo refund steps sit in a closed fold under a line saying why', () => {
+// Plugin 0.4.0 refunds at the till, so its steps are plain paragraphs, not a live-demo fold.
+test('at the till refund steps are in the open, before the Dashboard heading', () => {
   const start = html.indexOf('id="refund-a-sale"');
   const end = html.indexOf('id="check-the-register-during-the-day"', start);
   assert.ok(start >= 0 && end > start);
   const section = html.slice(start, end);
-  const h3 = section.match(/<h3[^>]*>((?:(?!<\/h3>)[\s\S])*)<\/h3>/);
-  assert.ok(h3?.[1].includes('live demo only'), 'h3 says live demo only');
-  const details = section.indexOf('<details');
-  assert.ok(details > h3.index, 'a <details> after the h3');
-  const lead = section.slice(h3.index + h3[0].length, details);
+  assert.ok(!section.includes('<details'), 'no fold');
+  assert.ok(!section.includes('live demo'), 'not only for the live demo');
+  const steps = section.slice(0, section.indexOf('<h3'));
   const text = (part) =>
     part
       .replace(/<!-- -->/g, '')
       .replace(/<[^>]+>/g, '')
       .replace(/&#x27;/g, "'")
       .replace(/\s+/g, ' ');
-  assert.ok(
-    text(lead).includes(
-      "The till refunds only through a store that offers refunds. The live demo's store does; plugin 0.3.0 does not, so on your own store use the steps above.",
-    ),
-    'lead line',
-  );
-  const fold = section.slice(details, section.indexOf('</details>', details));
-  assert.doesNotMatch(fold.match(/<details[^>]*>/)[0], /\sopen/);
-  assert.equal(text(fold.match(/<summary[^>]*>([\s\S]*?)<\/summary>/)?.[1] ?? '').trim(), 'Refund steps on the live demo');
-  for (const phrase of ['Refund items', 'Open the register to refund this order.', 'Send again']) {
-    assert.ok(text(fold).includes(phrase), phrase);
+  for (const phrase of [
+    'Refund items',
+    'Open the register to refund this order.',
+    'Send again',
+    'refund the card on that terminal as well',
+    'does not return the money to the card',
+  ]) {
+    assert.ok(text(steps).includes(phrase), phrase);
   }
 });
 
-test('at the till order details leads with plugin 0.3.0', () => {
+test('at the till order details says the customer note needs plugin 0.4.0', () => {
   const start = html.indexOf('id="order-details"');
   const end = html.indexOf('<h2', start);
   assert.ok(start >= 0 && end > start);
   const section = html.slice(start, end);
-  const plugin = section.indexOf('On plugin 0.3.0');
-  assert.ok(plugin >= 0 && plugin < section.indexOf('Customer note'), 'On plugin 0.3.0 before Customer note');
+  const note = section.indexOf('Customer note');
+  assert.ok(note >= 0 && note < section.indexOf('The note needs plugin 0.4.0 or later.'), 'the gate follows the note');
 });
 
 test('at the till says the customer note is public', () => {
@@ -187,8 +185,8 @@ test('at the till says what happens when the internet drops, before closing the 
   assert.match(troubleshooting, new RegExp(`<h[1-6][^>]*id="${anchor}"`));
 });
 
-test('plugin setup shows how to settle a Dashboard refund; at the till names no TallyPosRefund', () => {
-  // Round 19: plugin-v0.3.0 has no TallyPosRefund (git grep prints nothing); Vendure Admin API settleRefund,
+test('plugin setup shows how to settle a Dashboard refund; at the till has no settleRefund mutation', () => {
+  // Round 19: Vendure Admin API settleRefund,
   // orders filter on code (plugin-v0.3.0 test/api-key.e2e.ts:49), GraphiqlPlugin route /graphiql/admin.
   // Round 20: the settle steps are an administrator's, so they live on Plugin setup, not the cashier page.
   const setup = readFileSync('.next/server/app/docs/plugin-setup.html', 'utf8');
@@ -199,7 +197,6 @@ test('plugin setup shows how to settle a Dashboard refund; at the till names no 
   assert.match(setup, /<h2[^>]*id="settle-a-dashboard-refund"/);
   const till = html.replace(/<[^>]+>/g, '');
   assert.ok(!till.includes('settleRefund(input'), 'at the till has no settleRefund mutation');
-  assert.doesNotMatch(till, /TallyPosRefund/);
   assert.doesNotMatch(html, /id="settle-a-dashboard-refund"/);
 });
 
@@ -423,8 +420,8 @@ test('the header notice is a code pill wherever the docs name it', () => {
   }
 });
 
-// Round 46, J2 C2: Limitations and home agree that settling a Dashboard refund takes two Admin API calls.
-test('limitations says settling a refund takes two Admin API calls, like home', () => {
+// Round 46, J2 C2: settling a Dashboard refund takes two Admin API calls.
+test('limitations says settling a refund takes two Admin API calls', () => {
   // The rendered markup only: the RSC payload in <script> repeats the text as JSON.
   const textOf = (file) =>
     readFileSync(file, 'utf8')
@@ -439,7 +436,6 @@ test('limitations says settling a refund takes two Admin API calls, like home', 
     ),
     'limitations names both calls',
   );
-  assert.ok(textOf('.next/server/app/index.html').includes('settles it with two Admin API calls'), 'home says two calls');
 });
 
 // Round 47, J2 C4: the bar shows the account's initial in a circle, not a name.
@@ -463,13 +459,13 @@ test('at the till says to choose your initial, not your name', () => {
   assert.doesNotMatch(text, /\btap\b/i);
 });
 
-// Round 60, J3 C4: a sale paid by card is also refunded on your own card terminal.
-test('at the till refund steps send a card refund to your own card terminal', () => {
+// Round 60, J3 C4: a sale paid on an unconnected card terminal is also refunded on that terminal.
+test('at the till Dashboard refund steps send a card refund to the card terminal', () => {
   const toText = (markup) =>
     markup.replace(/<!-- -->/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   const page = html.replace(/<script[\s\S]*?<\/script>/g, '');
-  const start = page.indexOf('id="refund-a-sale"');
-  const end = page.indexOf('id="refund-at-the-till-live-demo-only"', start);
+  const start = page.indexOf('id="refund-in-the-vendure-dashboard-instead"');
+  const end = page.indexOf('id="check-the-register-during-the-day"', start);
   assert.ok(start >= 0 && end > start, 'refund section found');
   const section = page.slice(start, end);
   const items = section.slice(section.indexOf('<ol'), section.indexOf('</ol>')).split(/<li[\s>]/).slice(1);
@@ -477,7 +473,7 @@ test('at the till refund steps send a card refund to your own card terminal', ()
   const texts = items.map(toText);
   assert.ok(texts[0].startsWith('Ask whoever manages your Vendure store to refund the order'), 'Dashboard refund first');
   assert.ok(texts[1].startsWith('If you hand back cash'), 'Pay out second');
-  assert.ok(texts[2].startsWith('If the customer paid by card, refund the card on your own card terminal'), 'card third');
+  assert.ok(texts[2].startsWith('If the customer paid on a card terminal that is not connected to the till, refund the card on that terminal'), 'card third');
   assert.ok(items[2].includes('href="/docs/limitations#at-the-counter"'), 'card step links Limitations');
   const limitations = readFileSync('.next/server/app/docs/limitations.html', 'utf8');
   assert.ok(limitations.includes('id="at-the-counter"'), 'Limitations has the at-the-counter id');
