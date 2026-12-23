@@ -447,24 +447,28 @@ test('limitations puts the counter limits under one heading and the store setup 
   }
 });
 
-test('limitations and at the till say a refund can be paid twice after a plugin downgrade', () => {
+test('limitations and at the till say what a plugin downgrade and a slow refund do', () => {
   const read = (page) => readFileSync(join('.next/server/app', `docs/${page}.html`), 'utf8');
   const visible = (html) =>
     html.replace(/<[^>]+>/g, '').replace(/&#x27;|&#39;|&apos;/g, "'").replace(/\s+/g, ' ');
   const limitations = read('limitations');
   for (const phrase of [
     'Vendure is not told',
-    'a version below 0.11.0',
-    'reloading the till does not prevent it',
-    "check the order's refunds in Vendure before you refund it again",
-    'a version below 0.9.0',
+    "an open till switches to the older version's refunds by itself, with no reload",
+    'the till checks the order before it lets you start a new refund',
+    'until the plugin is upgraded again',
+    'A refund can still be paid twice, even without a downgrade',
   ]) {
     assert.ok(visible(limitations).includes(phrase), phrase);
   }
+  for (const phrase of ['Reload every open till', 'reloading the till does not prevent it', 'Both are being fixed']) {
+    assert.ok(!visible(limitations).includes(phrase), `${phrase}, fixed by vendurepos/app#1303`);
+  }
   assert.ok(limitations.includes('id="at-the-counter"'), 'the At the counter heading id');
   const atTheTill = read('at-the-till');
-  assert.match(atTheTill, /href="\/docs\/limitations#at-the-counter"[^>]*>after a plugin downgrade</, 'the downgrade link to At the counter');
-  assert.ok(!visible(atTheTill).includes('never made twice'), 'no promise that a refund is never made twice');
+  assert.match(atTheTill, /href="\/docs\/limitations#at-the-counter"[^>]*>both can be paid</, 'the paid twice link to At the counter');
+  assert.ok(!visible(atTheTill).includes('after a plugin downgrade'), 'no downgrade exception');
+  assert.ok(!/(never|not) (made|paid|refunded) twice|pays a refund once/.test(visible(atTheTill)), 'no promise that a refund is never paid twice');
 });
 
 // Round 39, J4 C4: order.create was code in 0.1.0 and plain text in 0.3.0 and 0.2.0.

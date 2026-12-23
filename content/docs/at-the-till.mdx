@@ -102,7 +102,7 @@ If your till is set not to show the receipt after each sale, it shows "Sale comp
 
 ## Refund a sale
 
-{/* Pay out for a Dashboard refund: plugin-v0.3.0 (2d3699e) packages/vendure-plugin/src/service/register.service.ts:267-279 (the register counts each order's tallyPayments, written once when the till creates the order: order-create.service.ts:910, config/custom-fields.ts:35 readonly), :251 ("refunds stay 0"); src/vendored/register-figures.ts:22-27 (expected cash = counted float + those payments + paid_in - paid_out, non-voided); src/vendored/register-payload-shape.ts:60 (paid_in, paid_out, no_sale). A Dashboard refund changes none of these. Still so at plugin-v0.15.0: packages/vendure-plugin/src/config/strategies.ts (createRefund: a Dashboard refund is Settled with no till metadata), src/service/register.service.ts (sessionRefunds counts only refunds that carry the till's session id). Till refund of a card payment: plugin-v0.15.0 packages/vendure-plugin/src/config/strategies.ts (tallyPaymentHandler.createRefund settles and calls no card provider). Except after a downgrade: vendurepos/app#1297, see limitations.mdx. */}
+{/* Pay out for a Dashboard refund: plugin-v0.3.0 (2d3699e) packages/vendure-plugin/src/service/register.service.ts:267-279 (the register counts each order's tallyPayments, written once when the till creates the order: order-create.service.ts:910, config/custom-fields.ts:35 readonly), :251 ("refunds stay 0"); src/vendored/register-figures.ts:22-27 (expected cash = counted float + those payments + paid_in - paid_out, non-voided); src/vendored/register-payload-shape.ts:60 (paid_in, paid_out, no_sale). A Dashboard refund changes none of these. Still so at plugin-v0.15.0: packages/vendure-plugin/src/config/strategies.ts (createRefund: a Dashboard refund is Settled with no till metadata), src/service/register.service.ts (sessionRefunds counts only refunds that carry the till's session id). Till refund of a card payment: plugin-v0.15.0 packages/vendure-plugin/src/config/strategies.ts (tallyPaymentHandler.createRefund settles and calls no card provider). Send again: vendurepos/app 49a5c7d4 apps/pos/lib/refund-sheet.tsx send (the same envelope, never a new id). Both paid: vendurepos/app#1305, see limitations.mdx. */}
 
 Refunds at the till need plugin 0.4.0 or later, an open register and the `TallyPosRefund` permission. The till role
 does not include that permission, so ask whoever manages your Vendure store to add it. Only sales made on a till can be
@@ -119,8 +119,8 @@ The till shows "Refunded … to the original payment." A cash refund lowers the 
 If the customer paid on a card terminal that is not connected to the till, refund the card on that terminal as well.
 The till only records that refund; it does not return the money to the card.
 
-If the store doesn't answer, don't hand back cash. Choose **Send again**. The store pays a refund once however often you
-send it again, except [after a plugin downgrade](/docs/limitations#at-the-counter).
+If the store doesn't answer, don't hand back cash. Choose **Send again**: it sends the same refund, not a new one. If
+the store refuses it and you start a new refund with no items in it, [both can be paid](/docs/limitations#at-the-counter).
 
 ### Refund in the Vendure Dashboard instead
 
