@@ -164,8 +164,8 @@ test("step 8's list is lettered", () => {
   ));
 });
 
-test("step 4 names the plugin 0.3.0 till permissions and ReadOrder; the device-key section names ReadOrder", () => {
-  // Round 17, J3 C3: vendurepos/app@2d3699e (plugin-v0.3.0) src/config/pos-till-role.ts:6-8 has no ReadOrder.
+test("step 4 names the till permissions; the device-key section names what the plugin 0.15.0 till role adds", () => {
+  // vendurepos/app@4b31b7a8 (plugin-v0.15.0) src/config/pos-till-role.ts: the step 4 six, plus UpdateCustomer and TallyPosPairDisplay.
   const step4 = stepSection('Enable bearer authentication', 'Allow the POS origin through CORS');
   for (const permission of ['TallyPosSell', 'ReadCatalog', 'ReadSettings', 'ReadCustomer', 'CreateCustomer', 'ReadOrder']) {
     assert.ok(step4.includes(permission), permission);
@@ -173,7 +173,8 @@ test("step 4 names the plugin 0.3.0 till permissions and ReadOrder; the device-k
   const start = html.search(/<h2\b[^>]*>(?:(?!<\/h2>)[\s\S])*Optional: a device key for each till/);
   assert.ok(start >= 0);
   const end = html.indexOf('<h2', start + 3);
-  assert.ok(html.slice(start, end < 0 ? undefined : end).includes('ReadOrder'));
+  const deviceKey = html.slice(start, end < 0 ? undefined : end);
+  for (const permission of ['ReadOrder', 'UpdateCustomer', 'TallyPosPairDisplay']) assert.ok(deviceKey.includes(permission), permission);
 });
 
 // Round 46, J4 C6/C3: step 4's permissions are a list, not a run of inline code in prose.

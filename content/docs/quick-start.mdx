@@ -9,7 +9,7 @@ description: Install the plugin, configure Vendure and make your first sale.
 The [live demo](https://demo.vendurepos.com/demo) is the till signed in to a simulated store in your browser, with nothing to install.
 </Callout>
 
-{/* Intro, steps 1–9 and the device key section below are ported from vendurepos/app docs/QUICKSTART.md at commit 36758b3 (plugin 0.3.0, tag plugin-v0.3.0). The intro drops the port's "https://vendurepos.vercel.app serves the same build" (round 31, J1 C3); step 5 keeps the note for stores that allow it. */}
+{/* Intro, steps 1–9 and the device key section below are ported from vendurepos/app docs/QUICKSTART.md at commit 36758b3 (plugin 0.3.0, tag plugin-v0.3.0). The steps were compared with docs/QUICKSTART.md at plugin-v0.15.0 (4b31b7a8) on 2026-12-23. The intro drops the port's "https://vendurepos.vercel.app serves the same build" (round 31, J1 C3); step 5 keeps the note for stores that allow it. */}
 
 The hosted POS is live at `https://app.vendurepos.com`. The plugin is
 published on npm as `@vendurepos/plugin`.
@@ -21,7 +21,7 @@ tested version). Run store commands from that project's root.
 No Vendure project yet? Vendure's guide [Installing Vendure with @vendure/create](https://docs.vendure.io/current/framework/getting-started/installation)
 creates one with `npx @vendure/create my-shop`, and sets up Postgres for you if Docker Desktop is installed.
 
-{/* Not part of the port; keep it when re-porting. Source: plugin-v0.3.0 packages/vendure-plugin/package.json:27-28 (engines). */}
+{/* Not part of the port; keep it when re-porting. Source: plugin-v0.15.0 packages/vendure-plugin/package.json (engines). */}
 
 The plugin needs Node `^20.19 || >=22.12`, as [Plugin setup](/docs/plugin-setup#check-your-store) says.
 
@@ -34,17 +34,17 @@ If your store uses `@vendure/email-plugin`, swap its order-confirmation handler 
 ## 1. Install the plugin
 
 ```sh
-npm install @vendurepos/plugin@0.3.0
+npm install @vendurepos/plugin@0.15.0
 ```
 
 ## 2. Add `TallyPosPlugin` to your existing Vendure config
 
-{/* Not part of the port; keep it when re-porting. Sources: vendurepos/app@2d3699e (plugin-v0.3.0) packages/vendure-plugin/src/plugin.ts:108 (TallyPosPlugin), :28 ('/tally/v1/commands'), src/config/permissions.ts:3 (TallyPosSell, "the plugin's /tally/v1 routes"); docs/adr/0002-order-path-vendure-plugin.md:8-11 (a sale reaches the server as a TallyUI command, sent to POST /tally/v1/commands); README.md:3-4 (built on TallyUI). */}
+{/* Not part of the port; keep it when re-porting. Sources: vendurepos/app@4b31b7a8 (plugin-v0.15.0) packages/vendure-plugin/src/plugin.ts (TallyPosPlugin, '/tally/v1/commands'), src/config/permissions.ts (TallyPosSell, "the plugin's /tally/v1 routes"); docs/adr/0002-order-path-vendure-plugin.md (a sale reaches the server as a TallyUI command, sent to POST /tally/v1/commands); README.md (built on TallyUI). */}
 
 The plugin's code names say Tally, not VendurePOS: `TallyPosPlugin`, the `TallyPosSell` permission and the `/tally/v1` routes, which take the till's TallyUI commands (VendurePOS is built on TallyUI).
 
 Keep your other
-plugins and settings. This plugin has no `.init()` options:
+plugins and settings. This plugin needs no `.init()` options:
 
 ```ts
 import { TallyPosPlugin } from '@vendurepos/plugin';
@@ -100,7 +100,7 @@ The schema includes the command ledger, order/line custom fields and indexes,
 stock top-up recovery fields, and register/session/movement/closure tables.
 Generate against your store's current schema.
 
-{/* Not part of the port: upstream step 3 gives both alternatives inline; they are moved into this note. Sources: vendurepos/app plugin-v0.3.0 (2d3699e) docs/QUICKSTART.md:45-46 (npx vendure migrate), :61-62 (do not also run the bundled migrations; the README describes them); packages/vendure-plugin/README.md:55-57 (bundled migrations instead of generating one; do not run both for the same schema changes). */}
+{/* Not part of the port: upstream step 3 gives both alternatives inline; they are moved into this note. Sources: vendurepos/app plugin-v0.15.0 (4b31b7a8) docs/QUICKSTART.md step 3 (npx vendure migrate; do not also run the bundled migrations; the README describes them); packages/vendure-plugin/README.md, Installation (bundled migrations instead of generating one; do not run both for the same schema changes). */}
 
 <Callout title="Other ways to run the migration">
 For projects scaffolded with `@vendure/create`, Vendure's CLI alternative is `npx vendure migrate` (generate and run interactively).
@@ -117,7 +117,7 @@ your credentials and other settings (and any other token methods you need):
 tokenMethod: ['bearer', 'cookie'],
 ```
 
-{/* Not part of the port; keep it when re-porting. Sources: vendurepos/app@2d3699e (plugin-v0.3.0) packages/vendure-plugin/src/config/pos-till-role.ts:6-8 (the five till permissions, no ReadOrder), src/api/commands.controller.ts:54 (TallyPosSell or CreateOrder); vendurepos/app@cc719c2 apps/pos/lib/order-history.ts:9,38 (the order list needs ReadOrder). Plugin 0.3.0 has no sales report route. */}
+{/* Not part of the port; keep it when re-porting. Sources: vendurepos/app@4b31b7a8 (plugin-v0.15.0) packages/vendure-plugin/src/config/pos-till-role.ts (these six permissions, plus UpdateCustomer and TallyPosPairDisplay), src/api/commands.controller.ts (TallyPosSell or CreateOrder); vendurepos/app@cc719c2 apps/pos/lib/order-history.ts:9,38 (the order list needs ReadOrder). */}
 
 Sign in with a Vendure administrator whose role in the till's channel has these permissions:
 
@@ -278,19 +278,21 @@ Once the till shows the order as synced, open the order in the Vendure Dashboard
 - **“Your session has ended. Sign in again to keep selling.”** or **“The store refused this sign-in. Sign in again below; orders are kept.”**\
   Sign in again. Check the credentials and channel token if sign-in or settings reads still fail.
 - **“This store's VendurePOS plugin is missing or out of date. Install or update it, then this till continues.”**\
-  The store must advertise `order.create` v4 and register v1; plugin 0.3.0 advertises `order.create` 1–5, which includes v4. Install/update the plugin, apply its schema changes and restart Vendure; the till retries.
+  The store must advertise `order.create` v4 and register v1; plugin 0.15.0 advertises `order.create` 1–15, which includes v4. Install/update the plugin, apply its schema changes and restart Vendure; the till retries.
 - **“Sales aren't reaching the online store. Keep selling: they're saved on this till and will send by themselves.”**\
   Check that `/tally/v1/info` and `/tally/v1/commands` reach the plugin through the store's proxy. Keep queued orders while fixing the store.
 
 ## Optional: a device key for each till
 
-{/* Not part of the port; keep it when re-porting. Sources: vendurepos/app@2d3699e (plugin-v0.3.0) packages/vendure-plugin/src/config/pos-till-role.ts:4,6-8 (vendurepos-pos-till, no ReadOrder), src/dashboard/index.tsx:67 (New POS till key). */}
+{/* Not part of the port; keep it when re-porting. Sources: vendurepos/app@4b31b7a8 (plugin-v0.15.0) packages/vendure-plugin/src/config/pos-till-role.ts (vendurepos-pos-till: the step 4 permissions, plus UpdateCustomer and TallyPosPairDisplay), CHANGELOG.md 0.4.0 (a role made earlier gains ReadOrder and those two when New POS till key runs again), src/dashboard/index.tsx (New POS till key). */}
 
 A till can sign in with its own Vendure API key (Vendure 3.6+): add `'api-key'`
 to the step 4 `tokenMethod` list, then create the key in the till's channel with
-the Dashboard's **New POS till key** button. On plugin 0.3.0 the role it creates
-(`vendurepos-pos-till`) has the step 4 permissions except `ReadOrder`, so add
-`ReadOrder` to that role yourself. The plugin's
+the Dashboard's **New POS till key** button. The role it creates
+(`vendurepos-pos-till`) has the step 4 permissions, plus `UpdateCustomer` to edit
+customers and `TallyPosPairDisplay` to pair a customer display. A role made on
+plugin 0.3.0 or earlier gains `ReadOrder` and those two the next time someone
+uses that button. The plugin's
 [README](https://github.com/vendurepos/app/blob/main/packages/vendure-plugin/README.md#dashboard-a-key-for-each-till)
 covers its role and the setting pnpm projects need. On the POS sign-in screen,
 choose **Device key**, then paste the key and the till's channel token. The POS
