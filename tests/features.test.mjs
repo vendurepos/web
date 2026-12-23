@@ -191,15 +191,15 @@ test('home features: two test-backed cards lead, the other eight are a frameless
   assert.equal(slice.split('<h3').length - 1, 10);
 });
 
-test('before you start gates refunds on the plugin and names coupon codes as not yet', () => {
+test('before you start gates coupon codes and refunds on the plugin version', () => {
   const html = readFileSync(join('.next/server/app', 'index.html'), 'utf8');
-  // plugin-v0.3.0 (2d3699e) info.controller.ts:29 (no order.refund); vendurepos/app 1404f42 apps/pos/lib/discount-total-matrix.test.ts:171-178.
+  // plugin-v0.15.0 packages/vendure-plugin/CHANGELOG.md 0.15.0 (coupon codes) and 0.4.0 (order.refund v1).
   const heading = html.indexOf('Before you start');
   const end = html.indexOf('</section>', heading);
   assert.ok(heading >= 0 && end > heading);
   const block = html.slice(heading, end);
-  assert.match(block, /Coupon codes are not supported yet/);
-  assert.match(block, /On plugin 0\.3\.0,\s+refunds go through the Vendure Dashboard; the live demo also refunds at the till\./);
+  assert.match(block, /Coupon codes need plugin 0\.15\.0 or later, and refunds at the till need 0\.4\.0 or later\./);
+  assert.match(block, /Line and order\s+discounts work on every version\./);
   assert.doesNotMatch(block, /Not yet: refunds/i);
 });
 
@@ -291,20 +291,20 @@ test('home header links At the till; docs pages leave it to the sidebar', () => 
   assert.equal(active.length, 1);
 });
 
-// Round 45, J2 C2: the home refund row says settling takes two Admin API calls and links the steps.
-test('home refund row says settling takes two Admin API calls and links Plugin setup', () => {
+// The home refund row names the version and the permission, and links the steps.
+test('home refund row names plugin 0.4.0 and TallyPosRefund and links At the till', () => {
   const raw = readFileSync(join('.next/server/app', 'index.html'), 'utf8');
   const html = raw.slice(raw.indexOf('</head>')).replace(/<script[\s\S]*?<\/script>/g, '');
   const row = (html.match(/<tr\b[\s\S]*?<\/tr>/g) ?? []).find((tr) => tr.includes('Refund a sale at the till'));
   assert.ok(row, 'the refund row');
   const text = row.replaceAll('<!-- -->', '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
   assert.ok(
-    text.includes('The refund stays Pending until an administrator settles it with two Admin API calls; see Plugin setup.'),
+    text.includes('Yes, on plugin 0.4.0 or later, with an account that has the TallyPosRefund permission; see At the till.'),
     text,
   );
-  assert.match(row, /<a\b[^>]*\shref="\/docs\/plugin-setup#settle-a-dashboard-refund"/);
-  const setup = readFileSync(join('.next/server/app', 'docs/plugin-setup.html'), 'utf8');
-  assert.ok(setup.includes('id="settle-a-dashboard-refund"'), 'the anchor exists');
+  assert.match(row, /<a\b[^>]*\shref="\/docs\/at-the-till#refund-a-sale"/);
+  const till = readFileSync(join('.next/server/app', 'docs/at-the-till.html'), 'utf8');
+  assert.ok(till.includes('id="refund-a-sale"'), 'the anchor exists');
 });
 
 // Round 49, J2 C1, J4 and J1 C5: the counter group comes first, the lists are text-sm, and the page ends on the hero's buttons.
@@ -316,7 +316,7 @@ test('before you start groups the counter before the store setup and ends on the
   const a = section.indexOf('>At the counter</h3>');
   const b = section.indexOf('>Setting up the store</h3>');
   assert.ok(a >= 0 && b > a, 'the counter group comes before the store setup group');
-  for (const phrase of ['Coupon codes are not supported yet', 'one tab per till']) {
+  for (const phrase of ['Coupon codes need plugin 0.15.0 or later', 'one tab per till']) {
     assert.ok(section.slice(a, b).includes(phrase), phrase);
   }
   for (const phrase of ['^20.19', 'Postgres', '@vendurepos/plugin', 'RXDB_PREMIUM']) {

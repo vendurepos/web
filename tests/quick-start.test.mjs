@@ -351,7 +351,7 @@ test('a folded callout is a plain bordered disclosure, not a callout frame; plai
   // Round 33, J4 C5: folds showed an info icon beside the disclosure triangle.
   // Round 52, J4 C5: folds reused the callout's shadow and coloured rule.
   const frame = 'rounded-xl border bg-fd-card';
-  for (const page of ['quick-start', 'troubleshooting', 'at-the-till']) {
+  for (const page of ['quick-start', 'troubleshooting', 'changelog']) {
     const doc = readFileSync(`.next/server/app/docs/${page}.html`, 'utf8');
     const folds = Array.from(doc.matchAll(/<details\b[^>]*>/g));
     assert.ok(folds.length >= 1, page);
