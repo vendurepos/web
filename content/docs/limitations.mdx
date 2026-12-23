@@ -2,18 +2,19 @@
 title: Limitations
 description: What VendurePOS does not do yet.
 ---
-{/* Sources: vendurepos/app 41d722d README.md (Known limitations); packages/vendure-plugin/README.md at plugin-v0.3.0; @tallyui/components 3.3.0. Source: ~/Projects/vendurepos ebcd9e4 (no service worker; apps/pos/vercel.json caches only /_expo/static), as cited in at-the-till.mdx "If the internet drops". */}
-{/* Refunds: plugin-v0.3.0 (2d3699e, npm latest) packages/vendure-plugin/src/api/info.controller.ts:29 (no order.refund), src/config/strategies.ts:133-141 (tally-pos has no createRefund); https://docs.vendure.io/current/framework/reference/typescript-api/payment/payment-method-config-options (without createRefund, refunds "settled manually by an administrator"); https://docs.vendure.io/current/framework/reference/graphql-api/admin/mutations (settleRefund); vendurepos/app cc719c2 apps/pos/lib/refund-sheet.tsx:56 (Refund items needs order.refund), lib/demo/store.ts:12 (the demo advertises it); apps/pos/e2e/demo.spec.ts ('a demo cashier refunds a mug from the order sheet'). No source mentions returns. */}
-{/* Coupon codes: vendurepos/app@7055af2 docs/V2-PARITY.md:91 (Promotions and coupon codes: Missing) and docs/adr/0002-order-path-vendure-plugin.md:343 (no server promotions on POS orders). Line and order discounts: apps/pos/lib/sale-cart.tsx:65 (DiscountForm), :89 and :139 (DiscountChips). */}
+{/* Checked line by line on 2026-12-23 against vendurepos/app plugin-v0.15.0 (4b31b7a8, @tallyui 6.51.0) and the hosted till's 66e3d4d4 (@tallyui 6.53.0). Paths below are at plugin-v0.15.0 unless a commit is named. One tab, private windows, stock location: README.md (Known limitations). No offline page copy: no service worker; apps/pos/vercel.json caches only /_expo/static. Price and stock checks: README.md; apps/pos/lib/sync-cadence.ts (60 s by default; Settings can make it 5 s to 5 min). Postgres 11: packages/vendure-plugin/README.md:55. */}
+{/* Refunds: packages/vendure-plugin/CHANGELOG.md 0.4.0 (order.refund v1; tally-pos settles every refund at once; TallyPosRefund is not in the till role preset); apps/pos/lib/app-strings.ts vendurepos.till_refund.* and refund_sheet.needs_register; Pending card refunds: packages/vendure-plugin/README.md "Refunds that stay Pending". Plugin 0.3.0: src/config/strategies.ts:133-141 at plugin-v0.3.0 (no createRefund, so an administrator settles). */}
+{/* Coupon codes: packages/vendure-plugin/CHANGELOG.md 0.15.0; apps/pos/lib/app-strings.ts vendurepos.coupon_fee.*. The last-use limit: vendurepos/app#1265, packages/vendure-plugin/README.md "Coupons" on branch docs/1265-coupon-limit (e6a9f403). */}
+{/* Card payments: packages/vendure-plugin/CHANGELOG.md 0.11.0 (tally-stripe-terminal) and README.md:477 (two-decimal currency, precision 2); docs/v2-parity/CHECKLIST.md 9.7 (Stripe Terminal only; e2e on a simulated reader). */}
 {/* Stock: vendurepos/app packages/vendure-plugin/test/stock-locations.e2e.ts ('two POS lines of the same variant allocate from where the stock is'); quick start step 7. The app README's "default stock location" line is out of date (vendurepos/app#35 tracks choosing a location). */}
 {/* RxDB: vendurepos/app@1404f42 README.md:73-74 (the web storage uses RxDB Premium; its install script needs the licence token in RXDB_PREMIUM); same sentence as connect-a-till.mdx (web#67). */}
-{/* Printing and the cash drawer: vendurepos/app@df046fc apps/pos/lib/sale-receipt.tsx:31 and lib/order-receipt.tsx:25 (Print receipt: window.print()), lib/sale-receipt.tsx:17 (print after each sale); lib/print-lines.ts:5-18 (X report, Z report, sales summary, hand-over slip: a hidden frame's print(), the browser's print dialog; callers lib/print-x-report.ts:15, app/index.tsx:219, lib/closure-history-sheet.tsx:43, lib/reports-panel.tsx:33, lib/hand-over.tsx:20). No printer or drawer path, git grep at df046fc -- apps packages: -i -E 'escpos|esc/pos' 0 hits; -E 'navigator\.(usb|serial|hid|bluetooth)' 0 hits; -i -w -E 'usb|webusb|hid|serial|bluetooth|kick|pulse' 3 hits, all Postgres SERIAL columns; -i -E 'open.?(cash.?)?drawer|drawer.?(kick|open)|cash.?drawer' 3 hits, the register panel button and a comment, none opens a drawer. docs/V2-PARITY.md:83: thermal ESC/POS printing Missing. */}
+{/* Printing and the cash drawer: apps/pos/lib/app-strings.ts vendurepos.settings_printers.vendor_help and .usb_unsupported (Epson and Star network printers, USB in Chrome or Edge); lib/print-lines.ts (reports: the browser's print dialog); lib/receipt-printer.ts autoOpenDrawer defaults to false and no setting turns it on, also at 66e3d4d4. */}
 {/* Browsers and unsent sales: vendurepos/app@a257d16 apps/pos/playwright.config.ts:24-25 (the only Playwright project: chromium, devices['Desktop Chrome']; no other playwright, wdio or cypress config in git ls-files); apps/pos/lib/storage.ts:8 (SQLite-wasm in a worker), lib/app-storage.ts:7-8 (one storage for the catalogue and order databases), lib/storage-start-failure.ts:8 (no OPFS: the private-window message); lib/orders-db.ts:57-59 (close() never removes the orders database: unsent orders wait for the next sign-in). Same as connect-a-till.mdx:36 and :41; header text at-the-till.mdx:138. */}
-{/* Refused till updates: same facts and sources as troubleshooting.mdx (Till updates line comment): vendurepos/app@ebcd9e4 apps/pos/app/index.tsx:133 vs :157, :355, :369; @tallyui/pos 3.20.0 outbox/register-outbox.ts:166-181, register/register-adoption.ts:20-70. */}
+{/* Refused till updates: @tallyui/pos 6.51.0 src/outbox/register-outbox.ts and src/register/register-adoption.ts (renumberRefused: one retry); the app never calls the register outbox's requeue. Dropping: packages/vendure-plugin/CHANGELOG.md 0.14.0, apps/pos/lib/app-strings.ts vendurepos.register_drop.*. Manager's approval: apps/pos/lib/register-approval.ts (typed name), packages/vendure-plugin/README.md "Register version 3" (registerApproval, off by default). */}
 
 Pre-release: expect changes before 1.0.
 
-{/* Round 32, J2 C4 and J4 C4: the counter limits first, then what whoever sets up the store needs. Every bullet is word for word as before. */}
+{/* Round 32, J2 C4 and J4 C4: the counter limits first, then what whoever sets up the store needs. */}
 
 ## At the counter
 
@@ -21,17 +22,24 @@ Pre-release: expect changes before 1.0.
 - One browser tab per till.
 - Private browser windows that give a site no storage,
   such as Safari's, cannot run the till.
-- Card payments are taken on a separate terminal and confirmed on the till.
-  The till does not talk to the terminal.
-- Receipts and reports print through the browser's print dialog, on any printer that device's browser can use.
-  The till does not connect to a receipt printer directly and does not open a cash drawer.
-- Coupon codes: not yet.
-  Line and order discounts work at the till.
+- Card payments: the till works with Stripe Terminal readers only, on plugin 0.11.0 or later and in a currency with
+  two decimal places. Its tests use Stripe's simulated reader. Any other card terminal is separate: take the payment
+  on it, then confirm it on the till.
+- Receipts print directly to Epson and Star network printers, and to USB printers in Chrome or Edge. For a printer the
+  till cannot print to directly, and for every report, it uses the browser's print dialog.
+  The till does not open a cash drawer.
+- Coupon codes need plugin 0.15.0 or later. A sale takes up to 10. A sale with a fee, or a tax-exempt sale, cannot use
+  one. The store refuses a code that discounts shipping, mixes item and order discounts, or matches more than one
+  promotion. Automatic promotions do not apply to till sales.
+- A refund does not give a coupon use back. A coupon's per-customer limit does not apply to a sale with no known
+  customer and no email address; only its total limit does.
+- Refunds at the till need plugin 0.4.0 or later, an open register and the `TallyPosRefund` permission, which the till
+  role does not include. Only sales made on a till can be refunded there. A Stripe Terminal refund can stay Pending
+  until Stripe confirms it.
 - On plugin 0.3.0, refunds go through the Vendure Dashboard, and Vendure keeps a refund
   of a POS order Pending until an administrator settles it with two Admin API calls: a query for the refund's ID, then
   the [`settleRefund`](/docs/plugin-setup#settle-a-dashboard-refund) mutation.
-  The live demo refunds at the till.
-- Prices and stock: an open till picks up a price change within about a minute
+- Prices and stock: by default, an open till picks up a price change within about a minute
   and a stock change within about five minutes.
 - The till keeps no offline copy of its own page. While the connection is down, keep its tab open:
   a reload, or a reopened browser, cannot load the till until the connection is back.
@@ -43,8 +51,10 @@ Pre-release: expect changes before 1.0.
   for that register stay on this till; sales keep sending. None of those register records reach your Vendure store
   from this till, so keep the printed Z reports. See
   [Troubleshooting](/docs/troubleshooting#act-on-a-header-notice).
-- The manager's approval on register close is a typed name,
-  not a verified sign-in.
+  On plugin 0.14.0 or later, a manager can drop a refused update. It then never reaches the store, and the till sends
+  the later ones, which the store may refuse too.
+- The manager's approval on register close is a typed name, not a verified sign-in, unless the store sets the plugin's
+  `registerApproval` option. Then a count over the store's limit needs a manager's username and password.
 
 ## Setting up the store
 
@@ -52,7 +62,11 @@ Pre-release: expect changes before 1.0.
   licence token in `RXDB_PREMIUM`.
 - Sales take stock through Vendure's stock allocation strategy,
   from the channel's stock locations. The till cannot pick a location for a sale.
-- Postgres only.
+- Postgres only, version 11 or later.
   MySQL, MariaDB and SQLite are not supported.
 - Device keys need plugin 0.2.0 or later;
   see [Plugin setup](/docs/plugin-setup).
+- If a storefront order and a till sale take a coupon's last use at the same moment, the coupon can be used once more
+  than its limit. This needs a Vendure server that records till sales at REPEATABLE READ or SERIALIZABLE, and a
+  storefront checkout that completes while the till sale is being recorded. At READ COMMITTED, Postgres's default, the
+  till sees the storefront's use. This was found by reading the source; nobody has reproduced it.
