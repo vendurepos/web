@@ -130,11 +130,11 @@ test("troubleshooting gives the plugin requirement in the quick start's terms", 
 });
 
 // Round 39, J5 C4: "must advertise v4" read against the Changelog's v5.
-test('troubleshooting and quick start say plugin 0.3.0 advertises order.create 1–5, which includes v4', () => {
+test('troubleshooting (0.3.0, 1–5) and quick start (0.15.0, 1–15) say order.create versions include v4', () => {
   const troubleshooting = readFileSync('content/docs/troubleshooting.mdx', 'utf8').replace(/\s+/g, ' ');
   assert.ok(troubleshooting.includes('does (0.3.0 advertises `order.create` 1–5, which includes v4).'));
   const quickStart = readFileSync('content/docs/quick-start.mdx', 'utf8');
-  assert.ok(quickStart.includes('register v1; plugin 0.3.0 advertises `order.create` 1–5, which includes v4.'));
+  assert.ok(quickStart.includes('register v1; plugin 0.15.0 advertises `order.create` 1–15, which includes v4.'));
 });
 
 test('troubleshooting lists the header notices the till shows at app 1404f42', () => {
@@ -283,12 +283,10 @@ test('connect a till lists where your data goes in three short groups, every sen
     'cannot be shown inside another site']) assert.ok(text.includes(sentence), sentence);
 });
 
-test('connect a till and the quick start name no release after 0.3.0', () => {
-  // Front desk, 18 Nov: describe what plugin 0.3.0 (npm latest) does today; TallyPosPairDisplay is not in 0.3.0.
-  for (const slug of ['connect-a-till', 'quick-start']) {
-    const text = readFileSync(join('.next/server/app', `docs/${slug}.html`), 'utf8').replace(/<[^>]+>/g, ' ');
-    assert.doesNotMatch(text, /after 0\.3\.0|not out yet|TallyPosPairDisplay/i, slug);
-  }
+test('connect a till names no release after 0.3.0', () => {
+  // Front desk, 18 Nov: connect a till describes plugin 0.3.0, which has no TallyPosPairDisplay. The quick start moved to 0.15.0.
+  const text = readFileSync(join('.next/server/app', 'docs/connect-a-till.html'), 'utf8').replace(/<[^>]+>/g, ' ');
+  assert.doesNotMatch(text, /after 0\.3\.0|not out yet|TallyPosPairDisplay/i);
 });
 
 test('home, at the till and limitations say what plugin 0.3.0 does today', () => {

@@ -34,3 +34,18 @@ test('no page says the plugin is not on npm', () => {
     }
   }
 });
+
+test('plugin setup imports and registers the same 22 migrations in the same order', () => {
+  const text = readFileSync('content/docs/plugin-setup.mdx', 'utf8');
+  const names = (pattern) => {
+    const block = text.match(pattern);
+    assert.ok(block, String(pattern));
+    return block[0].match(/TallyPos\w*179\d{10}/g) ?? [];
+  };
+  const imported = names(/import \{\s*TallyPosPlugin,[^}]*\} from '@vendurepos\/plugin';/);
+  const registered = names(/migrations: \[[^\]]*\]/);
+  assert.equal(imported.length, 22);
+  assert.equal(registered.length, 22);
+  assert.equal(new Set(imported).size, 22);
+  assert.deepEqual(registered, imported);
+});

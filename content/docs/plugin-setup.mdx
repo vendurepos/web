@@ -2,20 +2,20 @@
 title: Plugin setup
 description: Install @vendurepos/plugin, the settings it needs, and what it adds to your store.
 ---
-{/* Sources: vendurepos/app 41d722d; packages/vendure-plugin/README.md at plugin-v0.3.0. */}
+{/* Sources: vendurepos/app 41d722d; packages/vendure-plugin/README.md and src/index.ts at plugin-v0.15.0. */}
 
 ## Check your store
 
-{/* plugin-v0.3.0 packages/vendure-plugin/package.json:41-42 (peerDependencies @vendure/core ^3.6.0) */}
+{/* plugin-v0.15.0 packages/vendure-plugin/package.json (peerDependencies, engines) */}
 Use Vendure `^3.6.0`, that is 3.6 or a later 3.x release (tested on 3.7.3), Postgres and Node `^20.19 || >=22.12`.
 MySQL, MariaDB and SQLite are not supported. You need `@vendure/email-plugin` only if you send email.
 
 ## Install the plugin
 
-{/* Install line: vendurepos/app docs/QUICKSTART.md step 1 at tag plugin-v0.3.0. */}
+{/* Install line: vendurepos/app at tag plugin-v0.15.0: docs/QUICKSTART.md step 1 (the command; its pin is older) and packages/vendure-plugin/package.json (name, version). */}
 
 ```sh
-npm install @vendurepos/plugin@0.3.0
+npm install @vendurepos/plugin@0.15.0
 ```
 
 Version 0.2.0 added device keys for tills: the **New POS till key** button and `TallyPosSell` permission.
@@ -25,10 +25,13 @@ Version 0.3.0 lets the plugin record fees, shipping and custom lines.
 
 Follow the [quick start](/docs/quick-start) for the plugin in `plugins`, the migration,
 `'bearer'` in `authOptions.tokenMethod`, the POS origin in CORS and the order tax strategy.
-`TallyPosPlugin` has no `.init()` options. For device keys, also enable `'api-key'`; see [Connect a till](/docs/connect-a-till).
+`TallyPosPlugin` works without options; `.init()` takes optional ones, which the
+[full plugin reference](https://github.com/vendurepos/app/blob/main/packages/vendure-plugin/README.md) describes.
+For device keys, also enable `'api-key'`; see [Connect a till](/docs/connect-a-till).
 
 Generate a migration for your store as in the quick start, or register the bundled migrations; never use both for the same changes.
-As of 0.3.0 there are four bundled migrations; `TallyPosV51790900000000` ships in 0.3.0:
+Plugin 0.15.0 has 22 bundled migrations. If you upgrade a store that uses them, add the ones it does not have yet and
+run them before starting the new version; the reference above has notes for some of them. Register all of them, in this order:
 
 ```ts
 import {
@@ -37,6 +40,24 @@ import {
   TallyPosVp2a1790720000000,
   TallyPosRegister1790800000000,
   TallyPosV51790900000000,
+  TallyPosRegisterV21791000000000,
+  TallyPosRegisterOpenVersion1791100000000,
+  TallyPosDisplay1791200000000,
+  TallyPosRegisterApproval1791300000000,
+  TallyPosReceiptEmail1791400000000,
+  TallyPosDisplayDevice1791500000000,
+  TallyPosTaxExemptReason1791600000000,
+  TallyPosClosureOpeningFloat1791700000000,
+  TallyPosCashierCheck1791800000000,
+  TallyPosCashierAttribution1791900000000,
+  TallyPosClosureCountNote1792000000000,
+  TallyPosParkedTakeover1792100000000,
+  TallyPosApprovalCreatedAtTz1792200000000,
+  TallyPosAttemptIndexes1792300000000,
+  TallyPosHashedAttemptIdentifiers1792400000000,
+  TallyPosParkedIndexBothKinds1792500000000,
+  TallyPosDroppedCommands1792600000000,
+  TallyPosTerminalLeg1792700000000,
 } from '@vendurepos/plugin';
 ```
 
@@ -51,6 +72,24 @@ dbConnectionOptions: {
     TallyPosVp2a1790720000000,
     TallyPosRegister1790800000000,
     TallyPosV51790900000000,
+    TallyPosRegisterV21791000000000,
+    TallyPosRegisterOpenVersion1791100000000,
+    TallyPosDisplay1791200000000,
+    TallyPosRegisterApproval1791300000000,
+    TallyPosReceiptEmail1791400000000,
+    TallyPosDisplayDevice1791500000000,
+    TallyPosTaxExemptReason1791600000000,
+    TallyPosClosureOpeningFloat1791700000000,
+    TallyPosCashierCheck1791800000000,
+    TallyPosCashierAttribution1791900000000,
+    TallyPosClosureCountNote1792000000000,
+    TallyPosParkedTakeover1792100000000,
+    TallyPosApprovalCreatedAtTz1792200000000,
+    TallyPosAttemptIndexes1792300000000,
+    TallyPosHashedAttemptIdentifiers1792400000000,
+    TallyPosParkedIndexBothKinds1792500000000,
+    TallyPosDroppedCommands1792600000000,
+    TallyPosTerminalLeg1792700000000,
     /* your own migrations */
   ],
 },
@@ -66,7 +105,8 @@ runMigrations(config)
   .catch(error => { console.error(error); process.exitCode = 1; });
 ```
 
-They create the `tally_command` ledger, read-only `Order` and `OrderLine` custom fields, register tables and indexes.
+They create the `tally_command` ledger, read-only `Order` and `OrderLine` custom fields, indexes, and
+the tables for registers, customer displays, receipt-email limits and till device keys.
 
 ## Set up email
 
@@ -100,7 +140,7 @@ Each method is created once in the default channel and assigned to the others, s
 Vendure refuses deletion of `tally-pos` in the default channel unless forced; a forced delete removes it from every channel. Deleting it in another channel removes it from that channel only. Deleting `tally-in-store` in any channel removes it from every channel.
 A channel missing either method refuses new sales (`store_configuration`) until the next server start puts it back.
 
-Give staff `TallyPosSell` (0.2.0+) or Vendure's broader `CreateOrder`; the plugin's routes accept either.
+Give staff `TallyPosSell` (0.2.0+) or Vendure's broader `CreateOrder`; the route that records sales accepts either.
 From 0.3.0 the plugin records one shipping charge per order. Fees are Vendure surcharges (`TALLY-FEE`); custom lines are order lines on a disabled "POS custom item" product (SKU `TALLY-CUSTOM-ITEM`). A fee with no tax class uses the store's default tax category: mark one as default in **Settings → Tax categories**.
 
 ## Add a customer index when needed
@@ -123,10 +163,15 @@ Read the [full plugin reference](https://github.com/vendurepos/app/blob/main/pac
 
 ## Settle a Dashboard refund
 
-{/* Sources: Settle a Dashboard refund: the code filter shape is plugin-v0.3.0 packages/vendure-plugin/test/api-key.e2e.ts:49 (roles filter: { code: { eq } }; orders takes the same StringOperators filter on code); https://docs.vendure.io/reference/graphql-api/admin/queries (orders(options: OrderListOptions): OrderList!); https://docs.vendure.io/reference/graphql-api/admin/input-types (OrderFilterParameter.code: StringOperators, "A unique code for the Order."; SettleRefundInput { id: ID! transactionId: String! }); https://docs.vendure.io/reference/graphql-api/admin/object-types (Order.payments, Payment.refunds, Refund id/state/total/transactionId; union SettleRefundResult = Refund | RefundStateTransitionError, with errorCode and message); https://docs.vendure.io/reference/graphql-api/admin/mutations (settleRefund(input: SettleRefundInput!): SettleRefundResult!); https://docs.vendure.io/reference/core-plugins/graphiql-plugin/ (GraphiqlPlugin, @vendure/graphiql-plugin, routes /graphiql/admin and /graphiql/shop). Not documented, so not claimed: which Dashboard screen shows or settles a refund, and the state a settled refund ends in. */}
+{/* Sources: Settle a Dashboard refund: the code filter shape is plugin-v0.3.0 packages/vendure-plugin/test/api-key.e2e.ts:49 (roles filter: { code: { eq } }; orders takes the same StringOperators filter on code); https://docs.vendure.io/reference/graphql-api/admin/queries (orders(options: OrderListOptions): OrderList!); https://docs.vendure.io/reference/graphql-api/admin/input-types (OrderFilterParameter.code: StringOperators, "A unique code for the Order."; SettleRefundInput { id: ID! transactionId: String! }); https://docs.vendure.io/reference/graphql-api/admin/object-types (Order.payments, Payment.refunds, Refund id/state/total/transactionId; union SettleRefundResult = Refund | RefundStateTransitionError, with errorCode and message); https://docs.vendure.io/reference/graphql-api/admin/mutations (settleRefund(input: SettleRefundInput!): SettleRefundResult!); https://docs.vendure.io/reference/core-plugins/graphiql-plugin/ (GraphiqlPlugin, @vendure/graphiql-plugin, routes /graphiql/admin and /graphiql/shop). Not documented, so not claimed: which Dashboard screen shows or settles a refund, and the state a settled refund ends in. From 0.4.0: packages/vendure-plugin/CHANGELOG.md 0.4.0 at plugin-v0.15.0 (tally-pos settles every refund at once). Stripe Terminal: README.md "Refunds that stay Pending" at plugin-v0.15.0. */}
 
-On plugin 0.3.0, a refund made in the Vendure Dashboard stays Pending until an administrator settles it through
-the Admin API, for example in GraphiQL at `/graphiql/admin` if the store has Vendure's GraphiQL plugin.
+On plugin 0.3.0 or earlier, a refund of a POS order made in the Vendure Dashboard stays Pending until an administrator
+settles it through the Admin API, for example in GraphiQL at `/graphiql/admin` if the store has Vendure's GraphiQL
+plugin. From plugin 0.4.0, a refund of a till payment is settled when it is made, so these steps are only for refunds
+made before the upgrade.
+
+Do not use them for a Stripe Terminal refund (plugin 0.11.0 or later). It can stay Pending until Stripe confirms it,
+and the plugin checks Stripe and updates it.
 
 Find the refund's ID from the order's code:
 
