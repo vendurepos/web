@@ -4,6 +4,7 @@ description: What VendurePOS does not do yet.
 ---
 {/* Checked line by line on 2026-12-23 against vendurepos/app plugin-v0.15.0 (4b31b7a8, @tallyui 6.51.0) and the hosted till's 66e3d4d4 (@tallyui 6.53.0). Paths below are at plugin-v0.15.0 unless a commit is named. One tab, private windows, stock location: README.md (Known limitations). No offline page copy: no service worker; apps/pos/vercel.json caches only /_expo/static. Price and stock checks: README.md; apps/pos/lib/sync-cadence.ts (60 s by default; Settings can make it 5 s to 5 min). Postgres 11: packages/vendure-plugin/README.md:55. */}
 {/* Refunds: packages/vendure-plugin/CHANGELOG.md 0.4.0 (order.refund v1; tally-pos settles every refund at once; TallyPosRefund is not in the till role preset); apps/pos/lib/app-strings.ts vendurepos.till_refund.* and refund_sheet.needs_register; Pending card refunds: packages/vendure-plugin/README.md "Refunds that stay Pending". Plugin 0.3.0: src/config/strategies.ts:133-141 at plugin-v0.3.0 (no createRefund, so an administrator settles). */}
+{/* Stripe dashboard refunds: vendurepos/app#1294; stripe-terminal-handler.ts (refund_mismatch). Plugin downgrade: vendurepos/app#1297; ORDER_REFUND_VERSIONS (2 from plugin-v0.9.0, 3 from plugin-v0.11.0); refund.service.ts apply (version refusal before the replay read); at 39fee4d8 apps/pos/lib/till-refund.ts refundVersion and pendingRefund, refund-sheet.tsx send. From reading the code and a fake store; not run against an older plugin. */}
 {/* Coupon codes: packages/vendure-plugin/CHANGELOG.md 0.15.0; apps/pos/lib/app-strings.ts vendurepos.coupon_fee.*. The last-use limit: vendurepos/app#1265, packages/vendure-plugin/README.md "Coupons" on branch docs/1265-coupon-limit (e6a9f403). */}
 {/* Card payments: packages/vendure-plugin/CHANGELOG.md 0.11.0 (tally-stripe-terminal) and README.md:477 (two-decimal currency, precision 2); docs/v2-parity/CHECKLIST.md 9.7 (Stripe Terminal only; e2e on a simulated reader). */}
 {/* Stock: vendurepos/app packages/vendure-plugin/test/stock-locations.e2e.ts ('two POS lines of the same variant allocate from where the stock is'); quick start step 7. The app README's "default stock location" line is out of date (vendurepos/app#35 tracks choosing a location). */}
@@ -40,6 +41,17 @@ Pre-release: expect changes before 1.0.
 - On plugin 0.3.0, refunds go through the Vendure Dashboard, and Vendure keeps a refund
   of a POS order Pending until an administrator settles it with two Admin API calls: a query for the refund's ID, then
   the [`settleRefund`](/docs/plugin-setup#settle-a-dashboard-refund) mutation.
+- If you refund a Stripe Terminal payment in the Stripe dashboard instead of on the till or in Vendure, Vendure is not
+  told, whether or not the till had recorded the sale yet. The order still shows the payment as paid in full, reports
+  still count the money, and later refunds of that payment on the till or in Vendure are refused.
+- Reload every open till after any plugin downgrade. After a downgrade to a version below 0.11.0, a till that uses a
+  device key and was left open cannot refund for a cashier who signed in with a password: the store refuses each refund
+  until the till is reloaded.
+- The same downgrade can make a partial refund pay twice, and reloading the till does not prevent it. If the store paid
+  the refund but its answer never reached the till, **Send again** then says nothing was refunded, and a new refund pays
+  the customer again. Before a downgrade, choose **Send again** on every refund still waiting for an answer. After one,
+  check the order's refunds in Vendure before you refund it again. After a downgrade to a version below 0.9.0, both
+  problems affect every cashier's refunds. Both are being fixed.
 - Prices and stock: by default, an open till picks up a price change within about a minute
   and a stock change within about five minutes.
 - The till keeps no offline copy of its own page. While the connection is down, keep its tab open:

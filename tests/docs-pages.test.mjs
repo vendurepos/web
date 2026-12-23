@@ -447,6 +447,26 @@ test('limitations puts the counter limits under one heading and the store setup 
   }
 });
 
+test('limitations and at the till say a refund can be paid twice after a plugin downgrade', () => {
+  const read = (page) => readFileSync(join('.next/server/app', `docs/${page}.html`), 'utf8');
+  const visible = (html) =>
+    html.replace(/<[^>]+>/g, '').replace(/&#x27;|&#39;|&apos;/g, "'").replace(/\s+/g, ' ');
+  const limitations = read('limitations');
+  for (const phrase of [
+    'Vendure is not told',
+    'a version below 0.11.0',
+    'reloading the till does not prevent it',
+    "check the order's refunds in Vendure before you refund it again",
+    'a version below 0.9.0',
+  ]) {
+    assert.ok(visible(limitations).includes(phrase), phrase);
+  }
+  assert.ok(limitations.includes('id="at-the-counter"'), 'the At the counter heading id');
+  const atTheTill = read('at-the-till');
+  assert.match(atTheTill, /href="\/docs\/limitations#at-the-counter"[^>]*>after a plugin downgrade</, 'the downgrade link to At the counter');
+  assert.ok(!visible(atTheTill).includes('never made twice'), 'no promise that a refund is never made twice');
+});
+
 // Round 39, J4 C4: order.create was code in 0.1.0 and plain text in 0.3.0 and 0.2.0.
 test('the changelog sets order.create as code everywhere', () => {
   const source = readFileSync(join('content/docs', 'changelog.mdx'), 'utf8');
