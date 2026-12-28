@@ -19,12 +19,13 @@ the package is [`@vendurepos/plugin`](https://www.npmjs.com/package/@vendurepos/
 <Callout title="Full release notes" fold>
 
 - Migration `TallyPosContract71792800000000` adds two columns and a table for closing reports, and an index on the order table. No order can be written while the index is built, so on a store with many orders run it outside opening hours.
-- `GET /tally/v1/info` advertises `order.create` 1–17 and register 1–7, and returns `refundRelease: { v: 2 }`.
-- A closing report counts a payment only in the session that took it, and a refund comes off one closing report only. The figures of a sale or refund that went over a close become right when the till is updated too.
+- `GET /tally/v1/info` advertises `order.create` 1–17 and register 1–5 and 7, with register 6 only for a channel that also advertises `moneyUnits`, and returns `refundRelease: { v: 2 }`.
+- A closing report counts a payment only in the session that took it. A refund comes off one closing report. While tills are being updated it can come off two: the earlier one from an older till, and the later one that names it. The later one is right. The figures of a sale or refund that went over a close become right when the till is updated too.
 - Changed, also for past dates: the sales report leaves out a sale when any payment on it was cancelled and the rest does not cover the order.
 - Changed: when a refund is refused because the cashier lacks `TallyPosRefund`, someone who has it enters the refund again. Sending the refused one again does not pay it.
 - A manager can end a refund that is held because the store cannot read its card in Stripe. The store cannot tell whether that refund was paid, so look in Stripe first. This needs an updated till.
-- Before you roll back to 0.19.0, let every till send its sales and closures.
+- If you run more than one Vendure server, update every one. When the refusal of a refund comes from a server on 0.19.0 or older, the first request can still pay.
+- Before you roll back to 0.19.0, let every till send its sales and closures. If a manager ended a refund without a check in Stripe, first settle that sale in the Stripe account that took the payment: 0.19.0 does not ask for a manager's approval of the next refund. After the rollback, reload each till or sign in again; until then no count can be approved on it.
 
 </Callout>
 

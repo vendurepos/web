@@ -56,6 +56,8 @@ Pre-release: expect changes before 1.0.
   another till or the Vendure Dashboard refunds the same order while the first request is still running, if the order
   has enough money left. On plugin 0.19.0 or earlier it can also happen when the first request is slow, the store
   refuses **Send again**, and you start a new refund with no items in it.
+  It can still happen on plugin 0.20.0 when a refund reaches Stripe more than an hour after the store refused it, or
+  after a manager ended it: the customer may have been refunded again by then.
 - Prices and stock: by default, an open till picks up a price change within about a minute
   and a stock change within about five minutes.
 - The till keeps no offline copy of its own page. While the connection is down, keep its tab open:
@@ -64,7 +66,8 @@ Pre-release: expect changes before 1.0.
 - Sales not yet sent are kept only in the till's browser. If that browser's data for the till is cleared, or the
   device is lost, while the header still shows `N orders waiting to send`, those sales are lost.
 - When the store refuses a till update (the register's open, close, cash movements or closure), the till does not
-  send it again, with two exceptions. A closure refused for its number it renumbers and sends once. A closure
+  send it again, with two exceptions. If the store refuses a closure because of its number, the till
+  gives it a new number and sends it once more. A closure
   refused for its manager's approval can be approved again at the till, on plugin 0.19.0 or later. Later till updates
   for that register stay on this till; sales keep sending. None of those register records reach your Vendure store
   from this till, so keep the printed Z reports. See
@@ -81,8 +84,8 @@ Pre-release: expect changes before 1.0.
 - Sales take stock through Vendure's stock allocation strategy,
   from the channel's stock locations. The till cannot pick a location for a sale.
 - When a line's stock came from several locations, a refund that puts items back can return an item to the line's first
-  location instead of the one it left. On plugin 0.16.0 or later the total stock is right. On an earlier version
-  the total itself can be too low.
+  location instead of the one it left. On plugin 0.16.0 or later the refund leaves the total stock right, but it does
+  not correct a count that was already too low. On an earlier version the total itself can be too low.
 - Deleting a stock location in Vendure also deletes its cancel records. If you later refund an order that used that
   location and put the items back in stock, check the stock by hand. This was found by reading the code; nobody has
   reproduced it.

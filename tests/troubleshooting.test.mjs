@@ -54,13 +54,20 @@ test('troubleshooting says how to find a refused till update and what can and ca
     'register_session_already_open',
     'Choose another register',
     'register_closure_number_invalid',
-    'never sent again',
+    'the refused line does not come back',
+    'register_approval_required',
+    'register_approval_invalid',
+    'Approval needed',
+    '<strong>Approve</strong>',
+    '<strong>Review</strong>',
+    'never reaches the store',
   ]) {
     assert.ok(owner.includes(phrase), phrase);
   }
   assert.ok(counter.includes('Do not clear the site'));
   assert.ok(!counter.includes('Take over'));
   assert.ok(!owner.includes('Take over'));
+  assert.ok(!owner.includes('no retry or skip'));
 });
 
 // Round 22, C4 (J2): the partial-sale section never said who it is for.

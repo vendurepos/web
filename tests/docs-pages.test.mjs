@@ -321,7 +321,7 @@ test('limitations lists the refused till update right after the unsent sales and
   assert.ok(unsent >= 0, 'the unsent-sales item');
   const refused = items[unsent + 1];
   assert.ok(refused, 'an item follows the unsent-sales item');
-  for (const phrase of ['does not send it again', 'renumbers and sends once', 'sales keep sending']) {
+  for (const phrase of ['does not send it again', 'gives it a new number and sends it once more', 'sales keep sending']) {
     assert.ok(text(refused).includes(phrase), phrase);
   }
   assert.ok(refused.includes('href="/docs/troubleshooting#act-on-a-header-notice"'), 'troubleshooting link');
@@ -470,6 +470,7 @@ test('limitations and at the till say what a plugin downgrade and a slow refund 
     'until the plugin is upgraded again',
     'A refund can still be paid twice.',
     'On plugin 0.19.0 or earlier it can also happen when the first request is slow',
+    'when a refund reaches Stripe more than an hour after the store refused it, or after a manager ended it',
   ]) {
     assert.ok(visible(limitations).includes(phrase), phrase);
   }
@@ -488,9 +489,37 @@ test('limitations and at the till say what a plugin downgrade and a slow refund 
 test('limitations names the plugin versions of the stock fix and the second approval of a close', () => {
   const html = readFileSync(join('.next/server/app', 'docs/limitations.html'), 'utf8');
   const visible = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
-  assert.ok(visible.includes('On plugin 0.16.0 or later the total stock is right.'));
+  assert.ok(visible.includes('On plugin 0.16.0 or later the refund leaves the total stock right, but it does not correct a count that was already too low.'));
   assert.ok(visible.includes('can be approved again at the till, on plugin 0.19.0 or later'));
   assert.ok(!visible.includes('first plugin version after 0.15.0'));
+});
+
+test('changelog 0.20.0 and plugin setup say what to do when updating and rolling back', () => {
+  const changelog = readFileSync(join('.next/server/app', 'docs/changelog.html'), 'utf8');
+  const setup = readFileSync(join('.next/server/app', 'docs/plugin-setup.html'), 'utf8');
+  const [changelogText, setupText] = [changelog, setup].map((html) =>
+    html.replace(/<[^>]+>/g, '').replace(/&#x27;|&#39;|&apos;/g, "'").replace(/\s+/g, ' '),
+  );
+  let release;
+  for (const { index } of changelogText.matchAll(/0\.20\.0 \(2026-12-26\)/g)) {
+    const end = changelogText.indexOf('0.19.0 (2026-12-25)', index);
+    if (end < 0) continue;
+    const section = changelogText.slice(index, end);
+    if (section.includes('Full release notes')) release = section;
+  }
+  assert.ok(release, '0.20.0 full release notes');
+  for (const phrase of [
+    'While tills are being updated it can come off two',
+    'The later one is right.',
+    'with register 6 only for a channel that also advertises moneyUnits',
+    'update every one',
+    'first settle that sale in the Stripe account that took the payment',
+    'reload each till or sign in again',
+  ]) {
+    assert.ok(release.includes(phrase), phrase);
+  }
+  assert.ok(setupText.includes('generate and run another one before you start 0.20.0'));
+  assert.ok(setup.includes('href="/docs/quick-start#3-generate-and-run-the-migration-before-starting-the-server"'));
 });
 
 // Round 39, J4 C4: order.create was code in 0.1.0 and plain text in 0.3.0 and 0.2.0.
