@@ -7,9 +7,7 @@ export const PACKAGE = '@vendurepos/plugin';
 
 // Deliberate pins: each excuses the site for being behind exactly one release on npm, through `until` (UTC, inclusive).
 // After that date, or once npm has anything newer, the check fails again.
-export const PINS = [
-  { npm: '0.19.0', reason: 'site copy for 0.16.0 to 0.19.0 not written yet', until: '2027-01-09' },
-];
+export const PINS = [];
 
 export function checkPluginVersion({ site, latest, pins, today }) {
   for (const [name, version] of Object.entries({ site, latest })) {
