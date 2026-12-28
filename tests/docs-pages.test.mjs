@@ -498,7 +498,7 @@ test('changelog 0.20.0 and plugin setup say what to do when updating and rolling
   const changelog = readFileSync(join('.next/server/app', 'docs/changelog.html'), 'utf8');
   const setup = readFileSync(join('.next/server/app', 'docs/plugin-setup.html'), 'utf8');
   const [changelogText, setupText] = [changelog, setup].map((html) =>
-    html.replace(/<[^>]+>/g, '').replace(/&#x27;|&#39;|&apos;/g, "'").replace(/\s+/g, ' '),
+    html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/&#x27;|&#39;|&apos;/g, "'").replace(/\s+/g, ' '),
   );
   let release;
   for (const { index } of changelogText.matchAll(/0\.20\.0 \(2026-12-26\)/g)) {
