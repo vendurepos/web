@@ -61,8 +61,8 @@ Pre-release: expect changes before 1.0.
   after a manager ended it: the customer may have been refunded again by then.
 - A card sale that got no answer can still be charged after the same goods were sold again for cash. The customer then
   pays twice. Do not take the payment again while the first sale is still waiting to send.
-- If an item with a till discount is cancelled in Vendure without a refund, the till pays too little for the items left
-  on that line. Refund the difference as an amount, without choosing items.
+- If one of several discounted items on a line is cancelled in Vendure without a refund, a later till refund of the
+  items left on that line pays the customer too little. Refund the difference as an amount, without choosing items.
 - An item that was refunded in the Vendure Dashboard over two payments counts as two at the till. The till can then
   refuse a correct refund of the next item. Refund that one as an amount, without choosing items.
 - Prices and stock: by default, an open till picks up a price change within about a minute
