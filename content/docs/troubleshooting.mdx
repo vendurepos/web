@@ -143,11 +143,11 @@ What happens next depends on the `errorCode`:
   those closures and cash records do not reach your Vendure store from this till, so keep the printed Z
   reports and the copied log line for whoever runs your Vendure server.
   On plugin 0.14.0 or later, a manager with the same permission can drop the refused update: choose **Review** on the
-  header line, and the manager signs in there.
-  The dropped update never reaches the store. The store keeps a record of what was dropped and
-  who approved it, and the figures stay on this till only, so still keep the printed Z reports.
-  The till then sends the later updates, which the store may
-  refuse too. An update that is too large cannot be dropped.
+  header line, and the manager signs in there. If a register close is also waiting for approval, approve it first:
+  **Review** drops all the refused updates it lists. The dropped update never reaches the store. The store keeps a
+  record of what was dropped and who approved it, and the figures stay on this till only, so still keep the printed
+  Z reports. The till then sends the later updates, which the store may refuse too. An update that is too large
+  cannot be dropped.
 
 ## For whoever runs your Vendure server
 
