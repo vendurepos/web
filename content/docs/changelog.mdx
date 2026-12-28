@@ -14,17 +14,17 @@ the package is [`@vendurepos/plugin`](https://www.npmjs.com/package/@vendurepos/
 
 ## 0.21.0 (2026-12-28)
 
-**In short:** an item that the till or the Vendure Dashboard has already refunded is refused in more cases when someone refunds it again; orders with a coupon sale can be opened and refunded again; and a slow answer from Stripe no longer makes another sale of the same product fail. Run the new migration before you start this version; [Plugin setup](/docs/plugin-setup#configure-the-plugin-and-migrations) lists it.
+**In short:** an item that the till or the Vendure Dashboard has already refunded is refused in more cases when someone refunds it again; orders with a coupon sale can be opened and refunded again; and a slow check at Stripe before the charge no longer makes another sale of the same product fail. Run the new migration before you start this version; [Plugin setup](/docs/plugin-setup#configure-the-plugin-and-migrations) lists it.
 
 <Callout title="Full release notes" fold>
 
 - Migration `TallyPosContract81792900000000` adds two columns to the closing reports. There is no new permission.
 - `GET /tally/v1/info` advertises register 1–5, 7 and 8, with register 6 only for a channel that also advertises `moneyUnits`. `order.create` stays at 1–17.
-- Changed: a Dashboard refund that names items of a till order becomes `Failed` or is refused when an item is already refunded, or when the amount is more than the customer paid for the items. You can still refund an amount without choosing items. The new **Till discounts** block on the order page shows what the customer paid for an item that was discounted at the till.
+- Changed: a Dashboard refund that names items of a till order becomes `Failed` or is refused when an item is already refunded, or when the amount is more than the customer paid for the items. Check the order's other refunds first. Only if the customer is still owed money, refund the rest as an amount without choosing items. The new **Till discounts** block on the order page shows what the customer paid for an item that was discounted at the till.
 - On 0.15.0 to 0.20.0, one sale with a coupon code could stop **Orders** in the till from loading. Those sales work again without a migration, and their amounts do not change.
-- Changed: the checks that a card sale makes at Stripe before it charges now take at most 3 seconds together. After that no card is charged in that attempt, and the till sends the sale again with the same card authorization. On a store whose Stripe is often slow, a card sale can take longer than before. The new option `stripeReadLimitMs` raises the limit, up to 4,999.
+- Changed: the checks that a card sale makes at Stripe before it charges now take at most 3 seconds together. After that no card is charged in that attempt, and the till sends the sale again with the same card authorization. If only the refunds and disputes of an already charged card could not be read, the sale is saved with a note that says so. On a store whose Stripe is often slow, a card sale can take longer than before. The new option `stripeReadLimitMs` raises the limit, up to 4,999 milliseconds (the default is 3,000).
 - A sale that the store refused stays refused when a late copy of it arrives, except when the cause is the store's configuration, its currency, its tax mode or the plugin's version.
-- When two actions on one order stop each other in the Dashboard, the admin gets a plain message that says what to check. If a refund was part of the action, check the payment provider before you try again.
+- When two actions on one order stop each other in the Dashboard, the admin gets a plain message that says what to check. If the action refunded or settled a payment, check the payment provider before you try again.
 - `GET /tally/v1/reports/sales/v7` is version 6 of the report plus a list of its refunds.
 - Before you roll back to 0.20.0, let every till send its closing reports. The new columns can stay.
 

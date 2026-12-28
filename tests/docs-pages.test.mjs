@@ -541,7 +541,9 @@ test('changelog 0.21.0 and limitations name the new migration, the refund change
     'Migration TallyPosContract81792900000000 adds two columns',
     'Before you roll back to 0.20.0, let every till send its closing reports',
     'becomes Failed or is refused',
-    'stripeReadLimitMs raises the limit, up to 4,999',
+    'stripeReadLimitMs raises the limit, up to 4,999 milliseconds',
+    "Check the order's other refunds first. Only if the customer is still owed money",
+    'If the action refunded or settled a payment, check the payment provider',
   ]) {
     assert.ok(release.includes(phrase), phrase);
   }
