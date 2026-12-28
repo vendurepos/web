@@ -54,13 +54,26 @@ test('troubleshooting says how to find a refused till update and what can and ca
     'register_session_already_open',
     'Choose another register',
     'register_closure_number_invalid',
-    'never sent again',
+    'the refused line does not come back',
+    'register_approval_required',
+    'register_approval_invalid',
+    'Approval needed',
+    '<strong>Approve</strong>',
+    'can drop the refused update: choose <strong>Review</strong>',
+    'approve it first: <strong>Review</strong> drops all the refused updates it lists',
+    'The dropped update never reaches the store',
+    'still keep the printed Z reports',
+    'Do not use <strong>Review</strong>',
+    'can stay refused after a new approval',
+    'ApproveTallyPosVariance',
+    'An update that is too large cannot be dropped',
   ]) {
-    assert.ok(owner.includes(phrase), phrase);
+    assert.ok(owner.replace(/\s+/g, ' ').includes(phrase), phrase);
   }
   assert.ok(counter.includes('Do not clear the site'));
   assert.ok(!counter.includes('Take over'));
   assert.ok(!owner.includes('Take over'));
+  assert.ok(!owner.includes('no retry or skip'));
 });
 
 // Round 22, C4 (J2): the partial-sale section never said who it is for.

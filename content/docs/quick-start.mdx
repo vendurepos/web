@@ -9,7 +9,7 @@ description: Install the plugin, configure Vendure and make your first sale.
 The [live demo](https://demo.vendurepos.com/demo) is the till signed in to a simulated store in your browser, with nothing to install.
 </Callout>
 
-{/* Intro, steps 1–9 and the device key section below are ported from vendurepos/app docs/QUICKSTART.md at commit 36758b3 (plugin 0.3.0, tag plugin-v0.3.0). The steps were compared with docs/QUICKSTART.md at plugin-v0.15.0 (4b31b7a8) on 2026-12-23. The intro drops the port's "https://vendurepos.vercel.app serves the same build" (round 31, J1 C3); step 5 keeps the note for stores that allow it. */}
+{/* Intro, steps 1–9 and the device key section below are ported from vendurepos/app docs/QUICKSTART.md at commit 36758b3 (plugin 0.3.0, tag plugin-v0.3.0). The steps were compared with docs/QUICKSTART.md at plugin-v0.15.0 (4b31b7a8) on 2026-12-23; the file is the same at plugin-v0.20.0 (09dc9c3b). The intro drops the port's "https://vendurepos.vercel.app serves the same build" (round 31, J1 C3); step 5 keeps the note for stores that allow it. */}
 
 The hosted POS is live at `https://app.vendurepos.com`. The plugin is
 published on npm as `@vendurepos/plugin`.
@@ -21,7 +21,7 @@ tested version). Run store commands from that project's root.
 No Vendure project yet? Vendure's guide [Installing Vendure with @vendure/create](https://docs.vendure.io/current/framework/getting-started/installation)
 creates one with `npx @vendure/create my-shop`, and sets up Postgres for you if Docker Desktop is installed.
 
-{/* Not part of the port; keep it when re-porting. Source: plugin-v0.15.0 packages/vendure-plugin/package.json (engines). */}
+{/* Not part of the port; keep it when re-porting. Source: plugin-v0.20.0 packages/vendure-plugin/package.json (engines). */}
 
 The plugin needs Node `^20.19 || >=22.12`, as [Plugin setup](/docs/plugin-setup#check-your-store) says.
 
@@ -34,7 +34,7 @@ If your store uses `@vendure/email-plugin`, swap its order-confirmation handler 
 ## 1. Install the plugin
 
 ```sh
-npm install @vendurepos/plugin@0.15.0
+npm install @vendurepos/plugin@0.20.0
 ```
 
 ## 2. Add `TallyPosPlugin` to your existing Vendure config
@@ -278,7 +278,7 @@ Once the till shows the order as synced, open the order in the Vendure Dashboard
 - **“Your session has ended. Sign in again to keep selling.”** or **“The store refused this sign-in. Sign in again below; orders are kept.”**\
   Sign in again. Check the credentials and channel token if sign-in or settings reads still fail.
 - **“This store's VendurePOS plugin is missing or out of date. Install or update it, then this till continues.”**\
-  The store must advertise `order.create` v4 and register v1; plugin 0.15.0 advertises `order.create` 1–15, which includes v4. Install/update the plugin, apply its schema changes and restart Vendure; the till retries.
+  The store must advertise `order.create` v4 and register v1; plugin 0.20.0 advertises `order.create` 1–17, which includes v4. Install/update the plugin, apply its schema changes and restart Vendure; the till retries.
 - **“Sales aren't reaching the online store. Keep selling: they're saved on this till and will send by themselves.”**\
   Check that `/tally/v1/info` and `/tally/v1/commands` reach the plugin through the store's proxy. Keep queued orders while fixing the store.
 

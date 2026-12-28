@@ -10,6 +10,75 @@ the package is [`@vendurepos/plugin`](https://www.npmjs.com/package/@vendurepos/
 {/* Read at build and hourly from the hosted till's own /version.json (vendurepos/app#316); never typed by hand. */}
 <HostedTillVersion />
 
+{/* 0.16.0 to 0.20.0: plugin-v0.20.0 packages/vendure-plugin/CHANGELOG.md, cut to a few bullets each. */}
+
+## 0.20.0 (2026-12-26)
+
+**In short:** a closing report counts the money that was in the drawer when it was counted, also when a sale or a refund went over the close; a till refund that was refused because the cashier may not refund stays refused; and a manager can end a held refund whose card the store cannot check in Stripe. Run the new migration before you start this version; [Plugin setup](/docs/plugin-setup#configure-the-plugin-and-migrations) lists it. Update the tills too.
+
+<Callout title="Full release notes" fold>
+
+- Migration `TallyPosContract71792800000000` adds two columns and a table for closing reports, and an index on the order table. No order can be written while the index is built, so on a store with many orders run it outside opening hours.
+- `GET /tally/v1/info` advertises `order.create` 1–17 and register 1–5 and 7, with register 6 only for a channel that also advertises `moneyUnits`, and returns `refundRelease: { v: 2 }`.
+- A closing report counts a payment only in the session that took it. A refund comes off one closing report. While tills are being updated it can come off two: the earlier one from an older till, and the later one that names it. The later one is right. The figures of a sale or refund that went over a close become right when the till is updated too.
+- Changed, also for past dates: the sales report leaves out a sale when any payment on it was cancelled and the rest does not cover the order.
+- Changed: when a refund is refused because the cashier lacks `TallyPosRefund`, someone who has it enters the refund again. Sending the refused one again does not pay it.
+- A manager can end a refund that is held because the store cannot read its card in Stripe. The store cannot tell whether that refund was paid, so look in Stripe first. This needs an updated till.
+- If you run more than one Vendure server, update every one. When the refusal of a refund comes from a server on 0.19.0 or older, the first request can still pay.
+- Before you roll back to 0.19.0, let every till send its sales and closures. If a manager ended a refund without a check in Stripe, first settle that sale in the Stripe account that took the payment: 0.19.0 does not ask for a manager's approval of the next refund. After the rollback, reload each till or sign in again; until then no count can be approved on it.
+
+</Callout>
+
+## 0.19.0 (2026-12-25)
+
+**In short:** a register close that was refused because the manager's approval was no longer valid can be approved again, and a till refund that was refused stays refused when it is sent again. No migration and no new option.
+
+<Callout title="Full release notes" fold>
+
+- `GET /tally/v1/info` returns `refundRelease: { v: 1 }`.
+- A close that was refused before this update can be approved again too, with an updated till.
+- On a sale paid by card, a refund whose first answer was lost and that is then refused can stay held at the till for up to an hour, unless a manager ends it. The store asks Stripe first and does not end a refund that Stripe has paid. This needs an updated till.
+
+</Callout>
+
+## 0.18.0 (2026-12-24)
+
+**In short:** once an hour the plugin records refunds that were made in Stripe, and a till refund that Stripe already holds money for is kept instead of refused. No migration and no new option.
+
+<Callout title="Full release notes" fold>
+
+- The task `tally-reconcile-pending-refunds` reads the refunds of the last 7 days from Stripe and records those that Vendure lacks, for at most 10 payments an hour. It moves no money. It runs only if your Vendure server has a scheduler such as `DefaultSchedulerPlugin`.
+- A recorded refund is dated when it is recorded, so the store report of that day falls by its amount. Vendure's `RefundEvent` goes out for each one.
+- When a till says that Stripe already holds money for a refund, look that refund up in Stripe and give no cash for it.
+
+</Callout>
+
+## 0.17.0 (2026-12-24)
+
+**In short:** the plugin looks at Stripe before it refuses a till refund on a card, and it records a refund that Stripe already paid even after its register was closed. No migration and no new option.
+
+<Callout title="Full release notes" fold>
+
+- Changed: a till refund of an order with one card waits while Stripe cannot be read. Before, it was refused. Check that every Vendure server can reach Stripe with a working key.
+- Any other refund for a closed register session is still refused.
+- After the update, send refunds that still wait on a till again.
+
+</Callout>
+
+## 0.16.0 (2026-12-24)
+
+**In short:** refunds made in Stripe are recorded in Vendure, and requests at the same moment no longer spoil stock or refunds. No migration and no new option. Update the plugin before the tills.
+
+<Callout title="Full release notes" fold>
+
+- `GET /tally/v1/info` advertises `order.refund` version 4, which carries the amount already refunded in Stripe that the cashier has seen.
+- A refund made in the Stripe dashboard is recorded when someone next refunds the order at a till or in the Vendure Dashboard, or when the Admin mutation `tallyReconcilePendingRefunds` runs. No items are returned and no stock changes.
+- Changed: the next card refund of that order is stopped to say so. In the Vendure Dashboard it becomes `Failed`, and so does every further one until 30 seconds after the last one that was stopped. Vendure's refund dialog reports success even then, so look at the refund's state on the order.
+- A restricted Stripe key needs read access to disputes.
+- Fixed: a till refund that puts items back in stock no longer puts too little back when the line's stock came from two locations.
+
+</Callout>
+
 ## 0.15.0 (2026-12-21)
 
 {/* plugin-v0.15.0 packages/vendure-plugin/CHANGELOG.md 0.15.0, cut to four bullets; the 0.4.0 npm note below is its 0.5.0 entry. */}

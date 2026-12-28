@@ -4,15 +4,15 @@ description: What VendurePOS does not do yet.
 ---
 {/* Checked line by line on 2026-12-23 against vendurepos/app plugin-v0.15.0 (4b31b7a8, @tallyui 6.51.0) and the hosted till's 66e3d4d4 (@tallyui 6.53.0). Paths below are at plugin-v0.15.0 unless a commit is named. One tab, private windows, stock location: README.md (Known limitations). No offline page copy: no service worker; apps/pos/vercel.json caches only /_expo/static. Price and stock checks: README.md; apps/pos/lib/sync-cadence.ts (60 s by default; Settings can make it 5 s to 5 min). Postgres 11: packages/vendure-plugin/README.md:55. */}
 {/* Refunds: packages/vendure-plugin/CHANGELOG.md 0.4.0 (order.refund v1; tally-pos settles every refund at once; TallyPosRefund is not in the till role preset); apps/pos/lib/app-strings.ts vendurepos.till_refund.* and refund_sheet.needs_register; Pending card refunds: packages/vendure-plugin/README.md "Refunds that stay Pending". Plugin 0.3.0: src/config/strategies.ts:133-141 at plugin-v0.3.0 (no createRefund, so an administrator settles). */}
-{/* Stripe dashboard refunds: vendurepos/app#1294; stripe-terminal-handler.ts (refund_mismatch). Plugin downgrade: vendurepos/app#1303 at 49a5c7d4: apps/pos/lib/refund-versions.ts recoveringRefundTransport (steps down to the version the store names; reads the order before it passes on a refusal of a resend; unsupported_version or idempotency_mismatch with no refund on the order stays unanswered), refund-sheet.tsx (no new refund while one waits), refund-versions.test.ts rows 1 to 17. Paid twice: vendurepos/app#1305, open; packages/vendure-plugin/src/service/refund.service.ts apply (forbidden is refused before the claim, no_open_session rolls the claim back; quantity_exceeds stops a second refund of items, not one without items). From the source, a fake store and a faked version answer; not run against an older plugin. */}
+{/* Stripe dashboard refunds: vendurepos/app#1294; plugin-v0.20.0 packages/vendure-plugin/README.md "Refunds made in Stripe", CHANGELOG.md 0.16.0 and 0.18.0. Plugin downgrade: vendurepos/app#1303 at 49a5c7d4: apps/pos/lib/refund-versions.ts recoveringRefundTransport (steps down to the version the store names; reads the order before it passes on a refusal of a resend; unsupported_version or idempotency_mismatch with no refund on the order stays unanswered), refund-sheet.tsx (no new refund while one waits), refund-versions.test.ts rows 1 to 17. Paid twice: plugin-v0.20.0 packages/vendure-plugin/CHANGELOG.md 0.20.0 (#1305 and #1366 fixed; Known gaps: #1323, and another till or the Dashboard while the first request is still running). From the source, a fake store and a faked version answer; not run against an older plugin. */}
 {/* Coupon codes: packages/vendure-plugin/CHANGELOG.md 0.15.0; apps/pos/lib/app-strings.ts vendurepos.coupon_fee.*. The last-use limit: vendurepos/app#1265, packages/vendure-plugin/README.md "Coupons" on branch docs/1265-coupon-limit (e6a9f403). */}
 {/* Card payments: packages/vendure-plugin/CHANGELOG.md 0.11.0 (tally-stripe-terminal) and README.md:477 (two-decimal currency, precision 2); docs/v2-parity/CHECKLIST.md 9.7 (Stripe Terminal only; e2e on a simulated reader). */}
 {/* Stock: vendurepos/app packages/vendure-plugin/test/stock-locations.e2e.ts ('two POS lines of the same variant allocate from where the stock is'); quick start step 7. The app README's "default stock location" line is out of date (vendurepos/app#35 tracks choosing a location). */}
-{/* Stock put back by a refund: vendurepos/app#1261 and #1286 (refund.service.ts and strategies.ts, cancelledQuantity, after plugin-v0.15.0); Vendure core getLocationsBasedOnAllocations (starts from the first allocation) and StockMovement.stockLocation (onDelete: 'CASCADE'). */}
+{/* Stock put back by a refund: vendurepos/app#1261 and #1286 (plugin-v0.20.0 packages/vendure-plugin/CHANGELOG.md 0.16.0); Vendure core getLocationsBasedOnAllocations (starts from the first allocation) and StockMovement.stockLocation (onDelete: 'CASCADE'). */}
 {/* RxDB: vendurepos/app@1404f42 README.md:73-74 (the web storage uses RxDB Premium; its install script needs the licence token in RXDB_PREMIUM); same sentence as connect-a-till.mdx (web#67). */}
 {/* Printing and the cash drawer: apps/pos/lib/app-strings.ts vendurepos.settings_printers.vendor_help and .usb_unsupported (Epson and Star network printers, USB in Chrome or Edge); lib/print-lines.ts (reports: the browser's print dialog); lib/receipt-printer.ts autoOpenDrawer defaults to false and no setting turns it on, also at 66e3d4d4. */}
 {/* Browsers and unsent sales: vendurepos/app@a257d16 apps/pos/playwright.config.ts:24-25 (the only Playwright project: chromium, devices['Desktop Chrome']; no other playwright, wdio or cypress config in git ls-files); apps/pos/lib/storage.ts:8 (SQLite-wasm in a worker), lib/app-storage.ts:7-8 (one storage for the catalogue and order databases), lib/storage-start-failure.ts:8 (no OPFS: the private-window message); lib/orders-db.ts:57-59 (close() never removes the orders database: unsent orders wait for the next sign-in). Same as connect-a-till.mdx:36 and :41; header text at-the-till.mdx:138. */}
-{/* Refused till updates: @tallyui/pos 6.51.0 src/outbox/register-outbox.ts and src/register/register-adoption.ts (renumberRefused: one retry); the app never calls the register outbox's requeue. Dropping: packages/vendure-plugin/CHANGELOG.md 0.14.0, apps/pos/lib/app-strings.ts vendurepos.register_drop.*. Manager's approval: apps/pos/lib/register-approval.ts (typed name), packages/vendure-plugin/README.md "Register version 3" (registerApproval, off by default). */}
+{/* Refused till updates: @tallyui/pos 6.51.0 src/outbox/register-outbox.ts and src/register/register-adoption.ts (renumberRefused: one retry); approving a refused close again: plugin-v0.20.0 packages/vendure-plugin/CHANGELOG.md 0.19.0, vendurepos/app 4f205bf9 apps/pos/lib/refused-close-card.tsx; the app never calls the register outbox's requeue. Dropping: packages/vendure-plugin/CHANGELOG.md 0.14.0, apps/pos/lib/app-strings.ts vendurepos.register_drop.*. Manager's approval: apps/pos/lib/register-approval.ts (typed name), packages/vendure-plugin/README.md "Register version 3" (registerApproval, off by default). */}
 
 Pre-release: expect changes before 1.0.
 
@@ -41,15 +41,23 @@ Pre-release: expect changes before 1.0.
 - On plugin 0.3.0, refunds go through the Vendure Dashboard, and Vendure keeps a refund
   of a POS order Pending until an administrator settles it with two Admin API calls: a query for the refund's ID, then
   the [`settleRefund`](/docs/plugin-setup#settle-a-dashboard-refund) mutation.
-- If you refund a Stripe Terminal payment in the Stripe dashboard instead of on the till or in Vendure, Vendure is not
-  told, whether or not the till had recorded the sale yet. The order still shows the payment as paid in full, reports
-  still count the money, and later refunds of that payment on the till or in Vendure are refused.
+- If you refund a Stripe Terminal payment in the Stripe dashboard instead of on the till or in Vendure, Vendure
+  records it later: when someone next refunds that order, on plugin 0.16.0 or later, and in an hourly task that looks
+  back 7 days, on plugin 0.18.0 or later if your Vendure server runs scheduled tasks. Until then the order still shows
+  the payment as paid in full, and reports still count the money. The next card refund of that order is stopped first:
+  the till asks the cashier to confirm it, and in Vendure it becomes `Failed` and you try again after 30 seconds. On
+  plugin 0.15.0 or earlier Vendure is not told, and later refunds of that payment are refused.
 - After a plugin downgrade, an open till switches to the older version's refunds by itself, with no reload. If the
   answer to a refund was lost, choose **Send again**: the till checks the order before it lets you start a new refund.
   In rare cases it can only say that the store has not answered, and you cannot refund that order on this till until
   the plugin is upgraded again.
-- A refund can still be paid twice, even without a downgrade: when the first request is slow and the store refuses
-  **Send again**, the till lets you start a new refund, and if that one has no items in it, the store can pay both.
+- A refund can still be paid twice. When the store cannot check the card in Stripe, a manager can end or approve a
+  refund; look in Stripe first, because the customer may already have the money. Both refunds can also be paid when
+  another till or the Vendure Dashboard refunds the same order while the first request is still running, if the order
+  has enough money left. On plugin 0.19.0 or earlier it can also happen when the first request is slow, the store
+  refuses **Send again**, and you start a new refund with no items in it.
+  It can still happen on plugin 0.20.0 when a refund reaches Stripe more than an hour after the store refused it, or
+  after a manager ended it: the customer may have been refunded again by then.
 - Prices and stock: by default, an open till picks up a price change within about a minute
   and a stock change within about five minutes.
 - The till keeps no offline copy of its own page. While the connection is down, keep its tab open:
@@ -58,7 +66,9 @@ Pre-release: expect changes before 1.0.
 - Sales not yet sent are kept only in the till's browser. If that browser's data for the till is cleared, or the
   device is lost, while the header still shows `N orders waiting to send`, those sales are lost.
 - When the store refuses a till update (the register's open, close, cash movements or closure), the till does not
-  send it again, except a closure refused for its number, which it renumbers and sends once. Later till updates
+  send it again, with two exceptions. If the store refuses a closure because of its number, the till
+  gives it a new number and sends it once more. A closure
+  refused for its manager's approval can be approved again at the till, on plugin 0.19.0 or later. Later till updates
   for that register stay on this till; sales keep sending. None of those register records reach your Vendure store
   from this till, so keep the printed Z reports. See
   [Troubleshooting](/docs/troubleshooting#act-on-a-header-notice).
@@ -74,8 +84,8 @@ Pre-release: expect changes before 1.0.
 - Sales take stock through Vendure's stock allocation strategy,
   from the channel's stock locations. The till cannot pick a location for a sale.
 - When a line's stock came from several locations, a refund that puts items back can return an item to the line's first
-  location instead of the one it left. In the first plugin version after 0.15.0 the total stock is right. On plugin
-  0.15.0 the total itself can be too low.
+  location instead of the one it left. On plugin 0.16.0 or later the refund leaves the total stock right, but it does
+  not correct a count that was already too low. On an earlier version the total itself can be too low.
 - Deleting a stock location in Vendure also deletes its cancel records. If you later refund an order that used that
   location and put the items back in stock, check the stock by hand. This was found by reading the code; nobody has
   reproduced it.

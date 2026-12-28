@@ -60,6 +60,12 @@ test('at the till refund list holds only steps; the plugin gate is a lead line b
     strip(section.slice(0, ol)).includes('If the till cannot refund the sale, refund the order in the Vendure Dashboard.'),
     'lead line before the list',
   );
+  assert.ok(
+    strip(section.slice(0, ol)).replace(/\s+/g, ' ').includes(
+      'someone must look in the Stripe account that took the payment before anyone refunds the order in the Dashboard or on another till',
+    ),
+    'the Stripe check comes before the Dashboard steps',
+  );
   const itemStart = section.indexOf('<li', ol);
   const itemEnd = section.indexOf('</li>', itemStart);
   assert.ok(itemStart >= 0 && itemEnd > itemStart);

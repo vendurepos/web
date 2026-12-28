@@ -71,13 +71,20 @@ test('notifications says which messages show at the till and which can be turned
   assert.ok(text.includes('so the demo never shows this notice.'));
 });
 
-test('changelog lists 0.15.0, 0.4.0 to 0.14.0, 0.3.0, 0.2.0 and 0.1.0 newest first', () => {
+test('changelog lists 0.20.0 to 0.15.0, 0.4.0 to 0.14.0, 0.3.0, 0.2.0 and 0.1.0 newest first', () => {
   const html = readFileSync(join('.next/server/app', 'docs/changelog.html'), 'utf8');
   const v030 = html.indexOf('0.3.0 (2026-10-06)');
   const v020 = html.indexOf('0.2.0 (2026-10-06)');
   const v010 = html.indexOf('0.1.0 (2026-10-01)');
+  const v0200 = html.indexOf('0.20.0 (2026-12-26)');
+  const v0190 = html.indexOf('0.19.0 (2026-12-25)');
+  const v0180 = html.indexOf('0.18.0 (2026-12-24)');
+  const v0170 = html.indexOf('0.17.0 (2026-12-24)');
+  const v0160 = html.indexOf('0.16.0 (2026-12-24)');
   const v0150 = html.indexOf('0.15.0 (2026-12-21)');
   const between = html.indexOf('0.4.0 to 0.14.0');
+  assert.ok(v0200 >= 0 && v0200 < v0190 && v0190 < v0180);
+  assert.ok(v0180 < v0170 && v0170 < v0160 && v0160 < v0150);
   assert.ok(v0150 >= 0 && v0150 < between && between < v030);
   assert.ok(v020 >= 0);
   assert.ok(v010 >= 0);
@@ -92,7 +99,10 @@ test('each changelog release opens with an In short paragraph before its list', 
   const html = readFileSync(join('.next/server/app', 'docs/changelog.html'), 'utf8');
   const visible = html.slice(html.indexOf('</head>')).replace(/<script[\s\S]*?<\/script>/g, '');
   const sections = visible.split(/<h2[\s>]/).slice(1);
-  for (const release of ['0.15.0 (2026-12-21)', '0.3.0 (2026-10-06)', '0.2.0 (2026-10-06)', '0.1.0 (2026-10-01)']) {
+  for (const release of [
+    '0.20.0 (2026-12-26)', '0.19.0 (2026-12-25)', '0.18.0 (2026-12-24)', '0.17.0 (2026-12-24)', '0.16.0 (2026-12-24)',
+    '0.15.0 (2026-12-21)', '0.3.0 (2026-10-06)', '0.2.0 (2026-10-06)', '0.1.0 (2026-10-01)',
+  ]) {
     const section = sections.find((part) => part.includes(release));
     assert.ok(section, release);
     const inShort = section.search(/<p>\s*<strong>In short:<\/strong>/);
@@ -132,11 +142,11 @@ test("troubleshooting gives the plugin requirement in the quick start's terms", 
 });
 
 // Round 39, J5 C4: "must advertise v4" read against the Changelog's v5.
-test('troubleshooting and quick start (0.15.0, 1–15) say order.create versions include v4', () => {
+test('troubleshooting and quick start (0.20.0, 1–17) say order.create versions include v4', () => {
   const troubleshooting = readFileSync('content/docs/troubleshooting.mdx', 'utf8').replace(/\s+/g, ' ');
-  assert.ok(troubleshooting.includes('does (0.15.0 advertises `order.create` 1–15, which includes v4).'));
+  assert.ok(troubleshooting.includes('does (0.20.0 advertises `order.create` 1–17, which includes v4).'));
   const quickStart = readFileSync('content/docs/quick-start.mdx', 'utf8');
-  assert.ok(quickStart.includes('register v1; plugin 0.15.0 advertises `order.create` 1–15, which includes v4.'));
+  assert.ok(quickStart.includes('register v1; plugin 0.20.0 advertises `order.create` 1–17, which includes v4.'));
 });
 
 test('troubleshooting lists the header notices the till shows at app 1404f42', () => {
@@ -311,7 +321,7 @@ test('limitations lists the refused till update right after the unsent sales and
   assert.ok(unsent >= 0, 'the unsent-sales item');
   const refused = items[unsent + 1];
   assert.ok(refused, 'an item follows the unsent-sales item');
-  for (const phrase of ['does not send it again', 'renumbers and sends once', 'sales keep sending']) {
+  for (const phrase of ['does not send it again', 'gives it a new number and sends it once more', 'sales keep sending']) {
     assert.ok(text(refused).includes(phrase), phrase);
   }
   assert.ok(refused.includes('href="/docs/troubleshooting#act-on-a-header-notice"'), 'troubleshooting link');
@@ -453,11 +463,14 @@ test('limitations and at the till say what a plugin downgrade and a slow refund 
     html.replace(/<[^>]+>/g, '').replace(/&#x27;|&#39;|&apos;/g, "'").replace(/\s+/g, ' ');
   const limitations = read('limitations');
   for (const phrase of [
-    'Vendure is not told',
+    'On plugin 0.15.0 or earlier Vendure is not told',
+    'Vendure records it later: when someone next refunds that order, on plugin 0.16.0 or later',
     "an open till switches to the older version's refunds by itself, with no reload",
     'the till checks the order before it lets you start a new refund',
     'until the plugin is upgraded again',
-    'A refund can still be paid twice, even without a downgrade',
+    'A refund can still be paid twice.',
+    'On plugin 0.19.0 or earlier it can also happen when the first request is slow',
+    'when a refund reaches Stripe more than an hour after the store refused it, or after a manager ended it',
   ]) {
     assert.ok(visible(limitations).includes(phrase), phrase);
   }
@@ -466,9 +479,48 @@ test('limitations and at the till say what a plugin downgrade and a slow refund 
   }
   assert.ok(limitations.includes('id="at-the-counter"'), 'the At the counter heading id');
   const atTheTill = read('at-the-till');
+  assert.ok(visible(atTheTill).includes('On plugin 0.19.0 or earlier, if the store refuses the refund'));
+  assert.ok(visible(atTheTill).includes('a manager must look in Stripe before anyone gives back cash'));
   assert.match(atTheTill, /href="\/docs\/limitations#at-the-counter"[^>]*>both can be paid</, 'the paid twice link to At the counter');
   assert.ok(!visible(atTheTill).includes('after a plugin downgrade'), 'no downgrade exception');
   assert.ok(!/(never|not) (made|paid|refunded) twice|pays a refund once/.test(visible(atTheTill)), 'no promise that a refund is never paid twice');
+});
+
+test('limitations names the plugin versions of the stock fix and the second approval of a close', () => {
+  const html = readFileSync(join('.next/server/app', 'docs/limitations.html'), 'utf8');
+  const visible = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  assert.ok(visible.includes('On plugin 0.16.0 or later the refund leaves the total stock right, but it does not correct a count that was already too low.'));
+  assert.ok(visible.includes('can be approved again at the till, on plugin 0.19.0 or later'));
+  assert.ok(!visible.includes('first plugin version after 0.15.0'));
+});
+
+test('changelog 0.20.0 and plugin setup say what to do when updating and rolling back', () => {
+  const changelog = readFileSync(join('.next/server/app', 'docs/changelog.html'), 'utf8');
+  const setup = readFileSync(join('.next/server/app', 'docs/plugin-setup.html'), 'utf8');
+  const [changelogText, setupText] = [changelog, setup].map((html) =>
+    html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/&#x27;|&#39;|&apos;/g, "'").replace(/\s+/g, ' '),
+  );
+  let release;
+  for (const { index } of changelogText.matchAll(/0\.20\.0 \(2026-12-26\)/g)) {
+    const end = changelogText.indexOf('0.19.0 (2026-12-25)', index);
+    if (end < 0) continue;
+    const section = changelogText.slice(index, end);
+    if (section.includes('Full release notes')) release = section;
+  }
+  assert.ok(release, '0.20.0 full release notes');
+  for (const phrase of [
+    'While tills are being updated it can come off two',
+    'The later one is right.',
+    'with register 6 only for a channel that also advertises moneyUnits',
+    'update every one',
+    'first settle that sale in the Stripe account that took the payment',
+    'reload each till or sign in again',
+  ]) {
+    assert.ok(release.includes(phrase), phrase);
+  }
+  assert.ok(setupText.includes('generate and run another one before you start 0.20.0'));
+  assert.ok(setupText.includes('It builds the same index.'));
+  assert.ok(setup.includes('href="/docs/quick-start#3-generate-and-run-the-migration-before-starting-the-server"'));
 });
 
 // Round 39, J4 C4: order.create was code in 0.1.0 and plain text in 0.3.0 and 0.2.0.
@@ -536,7 +588,10 @@ test('each changelog release folds its full notes under its In short (round 78, 
   const html = readFileSync(join('.next/server/app', 'docs/changelog.html'), 'utf8');
   const visible = html.slice(html.indexOf('</head>')).replace(/<script[\s\S]*?<\/script>/g, '');
   const sections = visible.split(/<h2[\s>]/).slice(1);
-  for (const release of ['0.15.0 (2026-12-21)', '0.3.0 (2026-10-06)', '0.2.0 (2026-10-06)', '0.1.0 (2026-10-01)']) {
+  for (const release of [
+    '0.20.0 (2026-12-26)', '0.19.0 (2026-12-25)', '0.18.0 (2026-12-24)', '0.17.0 (2026-12-24)', '0.16.0 (2026-12-24)',
+    '0.15.0 (2026-12-21)', '0.3.0 (2026-10-06)', '0.2.0 (2026-10-06)', '0.1.0 (2026-10-01)',
+  ]) {
     const section = sections.find((part) => part.includes(release));
     assert.ok(section, release);
     const details = /<details\b[^>]*>/.exec(section);

@@ -102,7 +102,7 @@ If your till is set not to show the receipt after each sale, it shows "Sale comp
 
 ## Refund a sale
 
-{/* Pay out for a Dashboard refund: plugin-v0.3.0 (2d3699e) packages/vendure-plugin/src/service/register.service.ts:267-279 (the register counts each order's tallyPayments, written once when the till creates the order: order-create.service.ts:910, config/custom-fields.ts:35 readonly), :251 ("refunds stay 0"); src/vendored/register-figures.ts:22-27 (expected cash = counted float + those payments + paid_in - paid_out, non-voided); src/vendored/register-payload-shape.ts:60 (paid_in, paid_out, no_sale). A Dashboard refund changes none of these. Still so at plugin-v0.15.0: packages/vendure-plugin/src/config/strategies.ts (createRefund: a Dashboard refund is Settled with no till metadata), src/service/register.service.ts (sessionRefunds counts only refunds that carry the till's session id). Till refund of a card payment: plugin-v0.15.0 packages/vendure-plugin/src/config/strategies.ts (tallyPaymentHandler.createRefund settles and calls no card provider). Send again: vendurepos/app 49a5c7d4 apps/pos/lib/refund-sheet.tsx send (the same envelope, never a new id). Both paid: vendurepos/app#1305, see limitations.mdx. */}
+{/* Pay out for a Dashboard refund: plugin-v0.3.0 (2d3699e) packages/vendure-plugin/src/service/register.service.ts:267-279 (the register counts each order's tallyPayments, written once when the till creates the order: order-create.service.ts:910, config/custom-fields.ts:35 readonly), :251 ("refunds stay 0"); src/vendored/register-figures.ts:22-27 (expected cash = counted float + those payments + paid_in - paid_out, non-voided); src/vendored/register-payload-shape.ts:60 (paid_in, paid_out, no_sale). A Dashboard refund changes none of these. Still so at plugin-v0.15.0: packages/vendure-plugin/src/config/strategies.ts (createRefund: a Dashboard refund is Settled with no till metadata), src/service/register.service.ts (sessionRefunds counts only refunds that carry the till's session id). Till refund of a card payment: plugin-v0.15.0 packages/vendure-plugin/src/config/strategies.ts (tallyPaymentHandler.createRefund settles and calls no card provider). Send again: vendurepos/app 49a5c7d4 apps/pos/lib/refund-sheet.tsx send (the same envelope, never a new id). Both paid: vendurepos/app#1305, fixed in plugin 0.20.0, see limitations.mdx. Money may already have gone back: vendurepos/app 4f205bf9 apps/pos/lib/app-strings.ts vendurepos.till_refund.held_at_stripe. */}
 
 Refunds at the till need plugin 0.4.0 or later, an open register and the `TallyPosRefund` permission. The till role
 does not include that permission, so ask whoever manages your Vendure store to add it. Only sales made on a till can be
@@ -120,11 +120,19 @@ If the customer paid on a card terminal that is not connected to the till, refun
 The till only records that refund; it does not return the money to the card.
 
 If the store doesn't answer, don't hand back cash. Choose **Send again**: it sends the same refund, not a new one. If
-the store refuses it and you start a new refund with no items in it, [both can be paid](/docs/limitations#at-the-counter).
+the till says that the money may already have gone back to the customer, a manager must look in Stripe before anyone
+gives back cash. On plugin 0.19.0 or earlier, if the store refuses the refund and you start a new one with no items
+in it, [both can be paid](/docs/limitations#at-the-counter).
 
 ### Refund in the Vendure Dashboard instead
 
 If the till cannot refund the sale, refund the order in the Vendure Dashboard.
+
+{/* A held refund: plugin-v0.20.0 packages/vendure-plugin/CHANGELOG.md, 0.18.0 Known gaps (first item) and 0.20.0 Known gaps. */}
+
+If a refund of that order on a till has had no final answer, someone must look in the Stripe account that took the
+payment before anyone refunds the order in the Dashboard or on another till. The customer may already have the money,
+and Vendure may not show it yet.
 
 1. Ask whoever manages your Vendure store to refund the order in the Vendure Dashboard. On plugin 0.3.0 or earlier the
    refund then shows as Pending until they settle it; [Plugin setup](/docs/plugin-setup#settle-a-dashboard-refund) has
