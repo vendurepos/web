@@ -550,7 +550,7 @@ test('changelog 0.21.0 and limitations name the new migration, the refund change
   for (const phrase of [
     'It can still happen on plugin 0.21.0',
     'can still be charged after the same goods were sold again for cash',
-    'Refund the difference as an amount',
+    'pays the customer too little. Refund the difference as an amount',
     'counts as two at the till',
     'the first refund can be paid twice',
   ]) {
