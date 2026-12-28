@@ -61,8 +61,11 @@ test('troubleshooting says how to find a refused till update and what can and ca
     '<strong>Approve</strong>',
     '<strong>Review</strong>',
     'never reaches the store',
+    'Do not use <strong>Review</strong>',
+    'ApproveTallyPosVariance',
+    'An update that is too large cannot be dropped',
   ]) {
-    assert.ok(owner.includes(phrase), phrase);
+    assert.ok(owner.replace(/\s+/g, ' ').includes(phrase), phrase);
   }
   assert.ok(counter.includes('Do not clear the site'));
   assert.ok(!counter.includes('Take over'));

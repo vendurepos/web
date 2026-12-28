@@ -112,7 +112,7 @@ Private windows that give a site no storage, such as Safari's, cannot run the ti
 When the header shows "N till updates need attention", copy the refused line from this till's sync log, and
 match its `errorCode` in the list below. Two cases you clear at the till, by choosing another register or with a
 manager's approval, one the till fixes by itself, and for any other code you send the copied line to whoever runs
-your Vendure server.
+your Vendure server, or a manager drops the update.
 
 <Callout title="To find the line in the sync log" fold>
 Open **Settings**, then **Sync log**, and choose **All**: the refusal is a `DEBUG` line,
@@ -129,20 +129,24 @@ What happens next depends on the `errorCode`:
   on this till and are not sent.
 - `register_closure_number_invalid`: the till renumbers the closure and sends it again by itself, once.
 - `register_approval_required` or `register_approval_invalid`: the store wants a manager's approval for a register
-  close. On plugin 0.19.0 or later, if the store sets the plugin's `registerApproval` option, the till shows
-  **Approval needed** above **Open register**, or in the **Register** panel while a register session is open. Choose
-  **Approve**, and a manager signs in there. When this is the only refused update, the header says that a register
-  close needs a manager's approval.
+  close. If the store sets the plugin's `registerApproval` option, the till shows **Approval needed** above
+  **Open register**, or in the **Register** panel while a register session is open. Choose **Approve**, and a manager
+  signs in there: a Vendure administrator with the `ApproveTallyPosVariance` permission, or a SuperAdmin. Do not use
+  **Review** on the header line for this: it drops the close, which then never reaches the store. On plugin 0.18.0 or
+  earlier, a close refused `register_approval_invalid` can stay refused after a new approval. When this is the only
+  refused update, the header says that a register close needs a manager's approval.
 - Any other code: the till does not send the update again, and fixing the store does not change that.
   **Sync now**, signing out and in, and closing the register do not clear it. Later till updates for this register
   stay saved on this till; sales keep syncing as normal.
   What still works: keep selling, and close the register as usual. The Z report still prints, and **Closures** in
-  your cashier sheet keeps each closure on this till to print again as a copy. Unless a manager drops the refused
-  update, those closures and cash records do not reach your Vendure store from this till, so keep the printed Z
+  your cashier sheet keeps each closure on this till to print again as a copy. While the refused update waits,
+  those closures and cash records do not reach your Vendure store from this till, so keep the printed Z
   reports and the copied log line for whoever runs your Vendure server.
-  On plugin 0.14.0 or later, a manager can drop the refused update: choose **Review** on the header line, and the
-  manager signs in there. The dropped update never reaches the store. The store keeps a record of what was dropped and
-  who approved it, and the figures stay on this till only. The till then sends the later updates, which the store may
+  On plugin 0.14.0 or later, a manager with the same permission can drop the refused update: choose **Review** on the
+  header line, and the manager signs in there.
+  The dropped update never reaches the store. The store keeps a record of what was dropped and
+  who approved it, and the figures stay on this till only, so still keep the printed Z reports.
+  The till then sends the later updates, which the store may
   refuse too. An update that is too large cannot be dropped.
 
 ## For whoever runs your Vendure server

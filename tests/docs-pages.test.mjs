@@ -519,6 +519,7 @@ test('changelog 0.20.0 and plugin setup say what to do when updating and rolling
     assert.ok(release.includes(phrase), phrase);
   }
   assert.ok(setupText.includes('generate and run another one before you start 0.20.0'));
+  assert.ok(setupText.includes('It builds the same index.'));
   assert.ok(setup.includes('href="/docs/quick-start#3-generate-and-run-the-migration-before-starting-the-server"'));
 });
 

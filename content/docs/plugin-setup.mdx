@@ -112,8 +112,9 @@ runMigrations(config)
 If you upgrade from 0.19.0 or earlier, `TallyPosContract71792800000000` builds an index on the order table, and no
 order can be written while it does. On a store with many orders, run it outside opening hours.
 
-If your store generates its own migrations instead of using the bundled ones, generate and run another one before you
-start 0.20.0, as in [the quick start](/docs/quick-start#3-generate-and-run-the-migration-before-starting-the-server).
+If you upgrade and your store generates its own migrations instead of using the bundled ones, generate and run another one
+before you start 0.20.0, as in
+[the quick start](/docs/quick-start#3-generate-and-run-the-migration-before-starting-the-server).
 It builds the same index.
 
 The bundled migrations create the `tally_command` ledger, read-only `Order` and `OrderLine` custom fields, indexes, and
