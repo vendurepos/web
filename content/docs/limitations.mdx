@@ -8,6 +8,7 @@ description: What VendurePOS does not do yet.
 {/* Coupon codes: packages/vendure-plugin/CHANGELOG.md 0.15.0; apps/pos/lib/app-strings.ts vendurepos.coupon_fee.*. The last-use limit: vendurepos/app#1265, packages/vendure-plugin/README.md "Coupons" on branch docs/1265-coupon-limit (e6a9f403). */}
 {/* Card payments: packages/vendure-plugin/CHANGELOG.md 0.11.0 (tally-stripe-terminal) and README.md:477 (two-decimal currency, precision 2); docs/v2-parity/CHECKLIST.md 9.7 (Stripe Terminal only; e2e on a simulated reader). */}
 {/* Stock: vendurepos/app packages/vendure-plugin/test/stock-locations.e2e.ts ('two POS lines of the same variant allocate from where the stock is'); quick start step 7. The app README's "default stock location" line is out of date (vendurepos/app#35 tracks choosing a location). */}
+{/* Paid twice after a lost answer, discount after a cancel, dashboard refund over two payments, two refunds in one order change: plugin-v0.21.0 packages/vendure-plugin/CHANGELOG.md 0.21.0 Known gaps (#1406, #1433, #1425, #1399). */}
 {/* Stock put back by a refund: vendurepos/app#1261 and #1286 (plugin-v0.20.0 packages/vendure-plugin/CHANGELOG.md 0.16.0); Vendure core getLocationsBasedOnAllocations (starts from the first allocation) and StockMovement.stockLocation (onDelete: 'CASCADE'). */}
 {/* RxDB: vendurepos/app@1404f42 README.md:73-74 (the web storage uses RxDB Premium; its install script needs the licence token in RXDB_PREMIUM); same sentence as connect-a-till.mdx (web#67). */}
 {/* Printing and the cash drawer: apps/pos/lib/app-strings.ts vendurepos.settings_printers.vendor_help and .usb_unsupported (Epson and Star network printers, USB in Chrome or Edge); lib/print-lines.ts (reports: the browser's print dialog); lib/receipt-printer.ts autoOpenDrawer defaults to false and no setting turns it on, also at 66e3d4d4. */}
@@ -56,8 +57,14 @@ Pre-release: expect changes before 1.0.
   another till or the Vendure Dashboard refunds the same order while the first request is still running, if the order
   has enough money left. On plugin 0.19.0 or earlier it can also happen when the first request is slow, the store
   refuses **Send again**, and you start a new refund with no items in it.
-  It can still happen on plugin 0.20.0 when a refund reaches Stripe more than an hour after the store refused it, or
+  It can still happen on plugin 0.21.0 when a refund reaches Stripe more than an hour after the store refused it, or
   after a manager ended it: the customer may have been refunded again by then.
+- A card sale that got no answer can still be charged after the same goods were sold again for cash. The customer then
+  pays twice. Do not take the payment again while the first sale is still waiting to send.
+- If an item with a till discount is cancelled in Vendure without a refund, the till pays too little for the items left
+  on that line. Refund the difference as an amount, without choosing items.
+- An item that was refunded in the Vendure Dashboard over two payments counts as two at the till. The till can then
+  refuse a correct refund of the next item. Refund that one as an amount, without choosing items.
 - Prices and stock: by default, an open till picks up a price change within about a minute
   and a stock change within about five minutes.
 - The till keeps no offline copy of its own page. While the connection is down, keep its tab open:
@@ -97,3 +104,6 @@ Pre-release: expect changes before 1.0.
   than its limit. This needs a Vendure server that records till sales at REPEATABLE READ or SERIALIZABLE, and a
   storefront checkout that completes while the till sale is being recorded. At READ COMMITTED, Postgres's default, the
   till sees the storefront's use. This was found by reading the source; nobody has reproduced it.
+- If you change an order in Vendure and the change has two refunds, Vendure can pay the first one, stop at the second and
+  save nothing. Check your payment provider before you send the change again: the first refund can be paid twice. This is
+  Vendure's own behaviour, with or without the plugin.

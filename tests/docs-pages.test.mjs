@@ -71,11 +71,12 @@ test('notifications says which messages show at the till and which can be turned
   assert.ok(text.includes('so the demo never shows this notice.'));
 });
 
-test('changelog lists 0.20.0 to 0.15.0, 0.4.0 to 0.14.0, 0.3.0, 0.2.0 and 0.1.0 newest first', () => {
+test('changelog lists 0.21.0 to 0.15.0, 0.4.0 to 0.14.0, 0.3.0, 0.2.0 and 0.1.0 newest first', () => {
   const html = readFileSync(join('.next/server/app', 'docs/changelog.html'), 'utf8');
   const v030 = html.indexOf('0.3.0 (2026-10-06)');
   const v020 = html.indexOf('0.2.0 (2026-10-06)');
   const v010 = html.indexOf('0.1.0 (2026-10-01)');
+  const v0210 = html.indexOf('0.21.0 (2026-12-28)');
   const v0200 = html.indexOf('0.20.0 (2026-12-26)');
   const v0190 = html.indexOf('0.19.0 (2026-12-25)');
   const v0180 = html.indexOf('0.18.0 (2026-12-24)');
@@ -83,7 +84,7 @@ test('changelog lists 0.20.0 to 0.15.0, 0.4.0 to 0.14.0, 0.3.0, 0.2.0 and 0.1.0 
   const v0160 = html.indexOf('0.16.0 (2026-12-24)');
   const v0150 = html.indexOf('0.15.0 (2026-12-21)');
   const between = html.indexOf('0.4.0 to 0.14.0');
-  assert.ok(v0200 >= 0 && v0200 < v0190 && v0190 < v0180);
+  assert.ok(v0210 >= 0 && v0210 < v0200 && v0200 < v0190 && v0190 < v0180);
   assert.ok(v0180 < v0170 && v0170 < v0160 && v0160 < v0150);
   assert.ok(v0150 >= 0 && v0150 < between && between < v030);
   assert.ok(v020 >= 0);
@@ -100,7 +101,7 @@ test('each changelog release opens with an In short paragraph before its list', 
   const visible = html.slice(html.indexOf('</head>')).replace(/<script[\s\S]*?<\/script>/g, '');
   const sections = visible.split(/<h2[\s>]/).slice(1);
   for (const release of [
-    '0.20.0 (2026-12-26)', '0.19.0 (2026-12-25)', '0.18.0 (2026-12-24)', '0.17.0 (2026-12-24)', '0.16.0 (2026-12-24)',
+    '0.21.0 (2026-12-28)', '0.20.0 (2026-12-26)', '0.19.0 (2026-12-25)', '0.18.0 (2026-12-24)', '0.17.0 (2026-12-24)', '0.16.0 (2026-12-24)',
     '0.15.0 (2026-12-21)', '0.3.0 (2026-10-06)', '0.2.0 (2026-10-06)', '0.1.0 (2026-10-01)',
   ]) {
     const section = sections.find((part) => part.includes(release));
@@ -142,11 +143,11 @@ test("troubleshooting gives the plugin requirement in the quick start's terms", 
 });
 
 // Round 39, J5 C4: "must advertise v4" read against the Changelog's v5.
-test('troubleshooting and quick start (0.20.0, 1–17) say order.create versions include v4', () => {
+test('troubleshooting and quick start (0.21.0, 1–17) say order.create versions include v4', () => {
   const troubleshooting = readFileSync('content/docs/troubleshooting.mdx', 'utf8').replace(/\s+/g, ' ');
-  assert.ok(troubleshooting.includes('does (0.20.0 advertises `order.create` 1–17, which includes v4).'));
+  assert.ok(troubleshooting.includes('does (0.21.0 advertises `order.create` 1–17, which includes v4).'));
   const quickStart = readFileSync('content/docs/quick-start.mdx', 'utf8');
-  assert.ok(quickStart.includes('register v1; plugin 0.20.0 advertises `order.create` 1–17, which includes v4.'));
+  assert.ok(quickStart.includes('register v1; plugin 0.21.0 advertises `order.create` 1–17, which includes v4.'));
 });
 
 test('troubleshooting lists the header notices the till shows at app 1404f42', () => {
@@ -518,9 +519,43 @@ test('changelog 0.20.0 and plugin setup say what to do when updating and rolling
   ]) {
     assert.ok(release.includes(phrase), phrase);
   }
-  assert.ok(setupText.includes('generate and run another one before you start 0.20.0'));
-  assert.ok(setupText.includes('It builds the same index.'));
+  assert.ok(setupText.includes('generate and run another one before you start 0.21.0'));
+  assert.ok(setupText.includes('From 0.19.0 or earlier it also builds that index.'));
   assert.ok(setup.includes('href="/docs/quick-start#3-generate-and-run-the-migration-before-starting-the-server"'));
+});
+
+test('changelog 0.21.0 and limitations name the new migration, the refund change and the known gaps', () => {
+  const [changelogText, limitationsText] = ['changelog', 'limitations'].map((page) =>
+    readFileSync(join('.next/server/app', `docs/${page}.html`), 'utf8')
+      .replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/&#x27;|&#39;|&apos;/g, "'").replace(/\s+/g, ' '),
+  );
+  let release;
+  for (const { index } of changelogText.matchAll(/0\.21\.0 \(2026-12-28\)/g)) {
+    const end = changelogText.indexOf('0.20.0 (2026-12-26)', index);
+    if (end < 0) continue;
+    const section = changelogText.slice(index, end);
+    if (section.includes('Full release notes')) release = section;
+  }
+  assert.ok(release, '0.21.0 full release notes');
+  for (const phrase of [
+    'Migration TallyPosContract81792900000000 adds two columns',
+    'Before you roll back to 0.20.0, let every till send its closing reports',
+    'becomes Failed or is refused',
+    'stripeReadLimitMs raises the limit, up to 4,999 milliseconds',
+    "Check the order's other refunds first. Only if the customer is still owed money",
+    'If the action refunded or settled a payment, check the payment provider',
+  ]) {
+    assert.ok(release.includes(phrase), phrase);
+  }
+  for (const phrase of [
+    'It can still happen on plugin 0.21.0',
+    'can still be charged after the same goods were sold again for cash',
+    'Refund the difference as an amount',
+    'counts as two at the till',
+    'the first refund can be paid twice',
+  ]) {
+    assert.ok(limitationsText.includes(phrase), phrase);
+  }
 });
 
 // Round 39, J4 C4: order.create was code in 0.1.0 and plain text in 0.3.0 and 0.2.0.
@@ -589,7 +624,7 @@ test('each changelog release folds its full notes under its In short (round 78, 
   const visible = html.slice(html.indexOf('</head>')).replace(/<script[\s\S]*?<\/script>/g, '');
   const sections = visible.split(/<h2[\s>]/).slice(1);
   for (const release of [
-    '0.20.0 (2026-12-26)', '0.19.0 (2026-12-25)', '0.18.0 (2026-12-24)', '0.17.0 (2026-12-24)', '0.16.0 (2026-12-24)',
+    '0.21.0 (2026-12-28)', '0.20.0 (2026-12-26)', '0.19.0 (2026-12-25)', '0.18.0 (2026-12-24)', '0.17.0 (2026-12-24)', '0.16.0 (2026-12-24)',
     '0.15.0 (2026-12-21)', '0.3.0 (2026-10-06)', '0.2.0 (2026-10-06)', '0.1.0 (2026-10-01)',
   ]) {
     const section = sections.find((part) => part.includes(release));
